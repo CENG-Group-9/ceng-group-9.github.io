@@ -505,24 +505,141 @@ footer { padding: 40px 0 56px; }
 .facts { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; }
 @media (max-width: 520px) { .facts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 16px; } .facts dt { font-size: 12px; line-height: 1.3; } }
 
-/* system diagram, v2: quiet tracks with a single travelling pulse each way */
-.arch { padding: 26px 26px 20px; }
-.arch .node rect { fill: var(--surface-2); stroke: var(--line); stroke-width: 1.2; }
-.arch .node.core rect { fill: color-mix(in srgb, var(--accent-3) 10%, var(--surface-2)); stroke: url(#arch-core); stroke-width: 1.6; }
-.arch text { fill: var(--text); font: 700 18px var(--font-display); }
-.arch text.small { fill: var(--muted); font: 500 13.5px var(--font-body); }
-.arch text.tag { fill: var(--muted); font: 600 12px var(--font-mono); letter-spacing: .04em; }
-.arch .wire path { fill: none; stroke: var(--line); stroke-width: 2; stroke-linecap: round; }
-.arch .wire .cmd, .arch .wire .tel { stroke-width: 3; stroke-dasharray: 14 400; filter: drop-shadow(0 0 4px currentColor); }
-.arch .wire .cmd { stroke: var(--accent); color: var(--accent); animation: pulse-out 2.6s cubic-bezier(.45,0,.3,1) infinite; }
-.arch .wire .tel { stroke: var(--accent-2); color: var(--accent-2); animation: pulse-back 2.6s cubic-bezier(.45,0,.3,1) infinite 1.3s; stroke-dashoffset: 414; }
-.arch .wire .d2 { animation-delay: .55s; } .arch .wire .tel.d2 { animation-delay: 1.85s; }
-.arch .wire .d3 { animation-delay: 1s; animation-duration: 1.6s; } .arch .wire .tel.d3 { animation-delay: 1.8s; animation-duration: 1.6s; }
-@keyframes pulse-out { 0% { stroke-dashoffset: 14; opacity: 0; } 10% { opacity: 1; } 75% { opacity: 1; } 100% { stroke-dashoffset: -190; opacity: 0; } }
-@keyframes pulse-back { 0% { stroke-dashoffset: -190; opacity: 0; } 10% { opacity: 1; } 75% { opacity: 1; } 100% { stroke-dashoffset: 14; opacity: 0; } }
-.arch .rig-mini path, .arch .rig-mini rect { fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; }
-.arch .rig-mini .rod { stroke: var(--accent-3); }
-.arch .rig-mini circle { fill: var(--accent-3); stroke: none; }
+/* system diagram, v4: real hardware, a working GUI, live wires */
+.arch { padding: 22px 22px 18px; }
+.arch text { fill: var(--text); font: 700 19px var(--font-display); }
+.arch text.small { fill: var(--muted); font: 500 14px var(--font-body); }
+.arch text.tag { fill: var(--muted); font: 600 12.5px var(--font-mono); letter-spacing: .04em; }
+.arch text.ui { fill: #c9c7d6; font: 500 6.6px var(--font-body); }
+.arch text.ui.dim { fill: #8d8a9c; }
+.arch text.ui.strong { fill: #fff; font-weight: 700; }
+.arch text.ui.big { font-size: 9px; letter-spacing: .08em; }
+.arch text.silk { fill: #d8d6e0; opacity: .7; font: 600 5.4px var(--font-mono); letter-spacing: .05em; }
+
+/* cables and radio */
+.arch .wire path { fill: none; stroke: var(--line); stroke-width: 2.2; stroke-linecap: round; }
+.arch .wire.cable path:first-child { stroke: #26252d; stroke-width: 6; }
+.arch .plug { fill: #3a3942; stroke: #55545e; }
+.arch .wire.air path:first-child { stroke-dasharray: 3 7; }
+.arch .wire.enc-cable path:first-child { stroke: #2a2933; stroke-width: 3; }
+.arch .cmd, .arch .tel { fill: none; stroke-width: 3.4; stroke-linecap: round; stroke-dasharray: 7 200; }
+.arch .cmd { stroke: var(--accent); filter: drop-shadow(0 0 4px var(--accent)); animation: pulse-out 2.6s cubic-bezier(.45,0,.3,1) infinite; }
+.arch .tel { stroke: var(--accent-2); filter: drop-shadow(0 0 4px var(--accent-2)); stroke-dashoffset: -100; animation: pulse-back 2.6s cubic-bezier(.45,0,.3,1) infinite 1.3s; }
+.arch .d2 { animation-delay: .55s; } .arch .tel.d2 { animation-delay: 1.85s; }
+.arch .d3 { animation-duration: 1.4s; animation-delay: .9s; } .arch .tel.d3 { animation-delay: .2s; }
+@keyframes pulse-out { 0% { stroke-dashoffset: 7; opacity: 0; } 12%, 80% { opacity: 1; } 100% { stroke-dashoffset: -100; opacity: 0; } }
+@keyframes pulse-back { 0% { stroke-dashoffset: -100; opacity: 0; } 12%, 80% { opacity: 1; } 100% { stroke-dashoffset: 7; opacity: 0; } }
+.arch .jumpers path { fill: none; stroke-width: 2.4; stroke-linecap: round; }
+.arch .jumpers .j1 { stroke: #c9842f; } .arch .jumpers .j2 { stroke: #c9b52f; } .arch .jumpers .j3 { stroke: #3f8f5a; }
+.arch .motor-leads .lead { fill: none; stroke-width: 1.6; stroke-linecap: round; opacity: .8; }
+.arch .motor-leads .r { stroke: #8f2a33; } .arch .motor-leads .k { stroke: #44444d; }
+.arch .waves { fill: none; stroke: var(--accent-2); stroke-width: 2; stroke-linecap: round; animation: blink 1.6s ease-in-out infinite; }
+
+/* laptop + ImGui */
+.arch .lid { fill: #1c1b22; stroke: #3b3a44; stroke-width: 1.5; }
+.arch .display { fill: #0d0c12; }
+.arch .cam { fill: #3b3a44; }
+.arch .deck { fill: #2a2932; stroke: #3d3c46; }
+.arch .lip { fill: #1b1a21; }
+.arch .menubar { fill: #17161e; }
+.arch .win { fill: #14131b; stroke: #2c2a38; stroke-width: .8; }
+.arch .title { fill: #2b2450; }
+.arch .floor { fill: none; stroke: #2a2838; stroke-width: .8; }
+.arch .rail3d { fill: #3a3a48; stroke: #575668; stroke-width: .6; }
+.arch .cart3d { fill: #4a3a78; stroke: var(--accent-3); stroke-width: .8; }
+.arch .twin-rod { stroke: var(--accent-3); stroke-width: 2.4; stroke-linecap: round; }
+.arch .twin-tip { fill: var(--accent); }
+.arch .twin-swing { transform-box: view-box; transform-origin: 101px 127px; animation: swing 3.2s ease-in-out infinite; }
+.arch .axis { fill: none; stroke: #33313f; stroke-width: .8; }
+.arch .sig { fill: none; stroke-width: 1.5; stroke-linejoin: round; }
+.arch .sig.a { stroke: var(--accent-2); } .arch .sig.b { stroke: var(--accent); }
+.arch .leg.a { fill: var(--accent-2); } .arch .leg.b { fill: var(--accent); }
+.arch .radio { fill: none; stroke: #8d8a9c; stroke-width: .9; }
+.arch .radio.on { fill: var(--accent-3); stroke: var(--accent-3); }
+.arch .ui-btn { fill: #2b2450; stroke: #46407a; stroke-width: .6; }
+.arch .ok { fill: #3ad07a; animation: blink 1.4s ease-in-out infinite; }
+.arch .estop { fill: #a5161f; stroke: #ff4b55; stroke-width: .8; }
+
+/* phone + Flutter app */
+.arch .phone { transform-box: fill-box; transform-origin: 50% 85%; animation: tilt 5s ease-in-out infinite; }
+@keyframes tilt { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+.arch .p-body { fill: #24232b; stroke: #4a4954; stroke-width: 1.4; }
+.arch .p-screen { fill: #0c0b10; }
+.arch .p-cam { fill: #050507; stroke: #2c2b33; }
+.arch .p-side { fill: #4a4954; }
+.arch .mini-rail { stroke: #5a5868; stroke-width: 1.6; }
+.arch .mini-cart { fill: #4a3a78; stroke: var(--accent-3); stroke-width: .8; }
+.arch .mini-rod { stroke: var(--accent-3); stroke-width: 2; stroke-linecap: round; }
+.arch .mini-tip { fill: var(--accent); }
+.arch .p-swing { transform-box: view-box; transform-origin: 97px 351px; animation: swing 3.2s ease-in-out infinite reverse; }
+.arch .p-btn { fill: #3b2d6e; stroke: var(--accent-3); stroke-width: .7; }
+.arch .p-stop { fill: #b3151f; stroke: #ff4b55; stroke-width: .8; }
+.arch .p-home { fill: #4a4954; }
+
+/* ESP32-S3-DevKitC-1 */
+.arch .esp .pcb { fill: #101014; stroke: #2a2a31; stroke-width: 1.4; }
+.arch .esp .hole { fill: var(--surface); stroke: #8a7a4f; stroke-width: 1.4; }
+.arch .esp .copper path { fill: none; stroke: #2b2a33; stroke-width: 1.6; stroke-linejoin: round; }
+.arch .esp .copper-pulse path { fill: none; stroke: var(--accent-3); stroke-width: 1.8; stroke-dasharray: 10 200; filter: drop-shadow(0 0 3px var(--accent-3)); animation: pcb 1.6s linear infinite; }
+.arch .esp .copper-pulse .q2 { animation-delay: .4s; stroke: var(--accent); filter: drop-shadow(0 0 3px var(--accent)); }
+.arch .esp .copper-pulse .q3 { animation-delay: .8s; }
+.arch .esp .copper-pulse .q4 { animation-delay: 1.2s; stroke: var(--accent-2); filter: drop-shadow(0 0 3px var(--accent-2)); }
+@keyframes pcb { from { stroke-dashoffset: 10; } to { stroke-dashoffset: -100; } }
+.arch .esp .usbc { fill: url(#metal); stroke: #4d4d56; }
+.arch .esp .tact { fill: #c9c9d0; } .arch .esp .tact-in { fill: #2a2a30; }
+.arch .esp .ic { fill: #1f1f25; stroke: #34343c; }
+.arch .esp .smd { fill: #a88d5a; }
+.arch .esp .module { fill: #17171c; }
+.arch .esp .can { fill: url(#metal); }
+.arch .esp .can-edge { fill: none; stroke: rgba(255,255,255,.18); }
+.arch .esp .can-t { fill: #1a1a20; font: 700 7.4px var(--font-display); letter-spacing: .02em; }
+.arch .esp .can-s { fill: #2b2b33; font: 600 6.4px var(--font-mono); }
+.arch .esp .meander { fill: none; stroke: #c9a95a; stroke-width: 1.5; }
+.arch .led.pwr { fill: #ff3b45; filter: drop-shadow(0 0 3px #ff3b45); }
+.arch .led.rgb { animation: rgb 3s linear infinite; }
+@keyframes rgb { 0%, 100% { fill: #ff2d3d; filter: drop-shadow(0 0 4px #ff2d3d); } 33% { fill: #b026ff; filter: drop-shadow(0 0 4px #b026ff); } 66% { fill: #4f8cff; filter: drop-shadow(0 0 4px #4f8cff); } }
+.arch .led.tx { fill: #ffb02e; animation: flick .23s steps(2, jump-none) infinite; }
+.arch .led.rx { fill: #3ad07a; animation: flick .31s steps(2, jump-none) infinite .1s; }
+@keyframes flick { 0% { opacity: 1; } 100% { opacity: .15; } }
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+
+/* motor driver */
+.arch .d-pcb { fill: #5a141c; stroke: #7a2630; }
+.arch .sink { fill: #2a2a31; } .arch .fins { stroke: #45454f; stroke-width: 2; }
+.arch .term { fill: #2f5fd0; } .arch .screw { fill: #b8bcc6; }
+
+/* mechanism, colours follow the mechanical file: steel grey, aluminium, bought parts amber, belt orange, brass rod.
+   arch.js moves it from one simulated state, so nothing here animates on its own */
+.arch .plate-p { fill: #34363e; stroke: #4a4c55; stroke-width: .8; }
+.arch .motor-can { fill: #26272d; stroke: #c9a95a; stroke-width: 1; stroke-dasharray: 3 2; }
+.arch .profile { fill: url(#alu); stroke: #7e8fae; stroke-width: .7; }
+.arch .slot { stroke: #5d6680; stroke-width: 1.4; }
+.arch .profile-hi { stroke: rgba(255,255,255,.4); stroke-width: 1; }
+.arch .bumper { fill: #0d0d10; stroke: #3a3a42; }
+.arch .limit { fill: #d9b45a; }
+.arch .belt { fill: none; stroke: #e8833a; stroke-width: 2.6; stroke-dasharray: 2.4 1.5; }
+.arch .belt.bot { opacity: .7; }
+.arch .pulley { fill: #d9b45a; stroke: #8a6a26; stroke-width: 1; }
+.arch .spokes { stroke: #8a6a26; stroke-width: 1.4; }
+.arch .hub { fill: #2b2c33; }
+.arch .pulley-spin { transform-box: view-box; transform-origin: 1042.5px 456px; }
+.arch .idler-spin { transform-box: view-box; transform-origin: 574.5px 456px; }
+.arch .wheel { fill: #ececf1; stroke: #8d9098; stroke-width: .9; }
+.arch .hanger { fill: #6c6f78; }
+.arch .clamp { fill: #c9a95a; stroke: #8a6a26; stroke-width: .6; }
+.arch .plate { fill: #b8c4da; stroke: #7e8fae; stroke-width: .7; }
+.arch .ubracket { fill: none; stroke: #9da0a8; stroke-width: 2.6; stroke-linejoin: round; }
+.arch .encoder { fill: #2a1450; stroke: var(--accent-3); stroke-width: 1; }
+.arch .bearing { fill: #d9b45a; stroke: #8a6a26; stroke-width: 1; }
+.arch .axle { fill: #2b2c33; }
+.arch .rod { fill: url(#rod-alu); }
+.arch .disc { fill: #c9a24a; stroke: #8a6a26; stroke-width: .7; }
+.arch .rod-swing { transform-box: view-box; transform-origin: 808.5px 418px; }
+.arch .twin-swing { animation: none; }
+.arch .p-swing { animation: none; }
+.arch .phone { animation: none; }
+.arch .rod-swing, .arch .twin-swing, .arch .p-swing, .arch .pulley-spin, .arch .idler-spin { will-change: transform; }
+
 .arch-key { display: flex; flex-wrap: wrap; gap: 8px 26px; align-items: center; margin-top: 14px !important; max-width: none !important; font-size: 14px; }
 .arch-key b { color: var(--text); font-weight: 600; margin-right: 4px; }
 .arch-key .sw { display: inline-block; width: 18px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 8px; }
@@ -530,4 +647,53 @@ footer { padding: 40px 0 56px; }
 .arch-key .sw.tel { background: var(--accent-2); box-shadow: 0 0 6px var(--accent-2); }
 .arch-key .note { flex-basis: 100%; color: var(--muted); }
 @media (max-width: 600px) { .arch-key .sw, .arch-key span:not(.note) { display: none; } }
-@media (prefers-reduced-motion: reduce) { .arch .wire .cmd, .arch .wire .tel { animation: none; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .arch svg * { animation: none !important; } .arch .cmd, .arch .tel, .arch .copper-pulse path { opacity: 0; } }
+
+/* diagram light: a neon frame that slowly turns, coloured light drifting behind, screens that glow */
+@property --arch-ang { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.arch { position: relative; isolation: isolate; overflow: hidden;
+  background:
+    radial-gradient(38% 60% at var(--glow-a, 15% 20%), color-mix(in srgb, var(--accent) 13%, transparent), transparent 70%),
+    radial-gradient(40% 60% at var(--glow-b, 85% 80%), color-mix(in srgb, var(--accent-2) 13%, transparent), transparent 70%),
+    radial-gradient(35% 55% at 55% 45%, color-mix(in srgb, var(--accent-3) 9%, transparent), transparent 70%),
+    var(--surface);
+  animation: arch-drift 14s ease-in-out infinite alternate; }
+@property --glow-a { syntax: '<percentage> <percentage>'; inherits: false; initial-value: 15% 20%; }
+@property --glow-b { syntax: '<percentage> <percentage>'; inherits: false; initial-value: 85% 80%; }
+@keyframes arch-drift { 0% { --glow-a: 12% 18%; --glow-b: 88% 82%; } 50% { --glow-a: 40% 70%; --glow-b: 60% 25%; } 100% { --glow-a: 80% 30%; --glow-b: 20% 75%; } }
+.arch::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; z-index: -1;
+  background: conic-gradient(from var(--arch-ang), var(--accent), var(--accent-3), var(--accent-2), transparent 55%, var(--accent));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: arch-spin 9s linear infinite; opacity: .85; }
+@keyframes arch-spin { to { --arch-ang: 360deg; } }
+.arch .display { animation: screen-glow 6s ease-in-out infinite; }
+.arch .p-screen { animation: screen-glow 6s ease-in-out infinite -3s; }
+@keyframes screen-glow {
+  0%, 100% { filter: drop-shadow(0 0 10px color-mix(in srgb, var(--accent-2) 55%, transparent)); }
+  33% { filter: drop-shadow(0 0 12px color-mix(in srgb, var(--accent-3) 55%, transparent)); }
+  66% { filter: drop-shadow(0 0 10px color-mix(in srgb, var(--accent) 50%, transparent)); } }
+.arch .esp .pcb { filter: drop-shadow(0 0 8px color-mix(in srgb, var(--accent-3) 45%, transparent)); }
+/* driven by arch.js: --heat 0..1 from the rod's motion, --load 0..1 from the motor effort, --tint the rod colour */
+.arch .tip-halo { fill: var(--tint, var(--accent-2)); opacity: calc(.12 + var(--heat, 0) * .45); filter: blur(10px); }
+.arch .rod-swing { filter: drop-shadow(0 0 calc(2px + var(--heat, 0) * 9px) var(--tint, var(--accent-2))); }
+.arch .disc { fill: color-mix(in srgb, var(--tint, #c9a24a) 35%, #c9a24a); }
+.arch .sink { filter: drop-shadow(0 0 calc(var(--load, 0) * 12px) #ff5a2a); }
+.arch .motor-can { filter: drop-shadow(0 0 calc(var(--load, 0) * 10px) #ff5a2a); }
+.arch .tip-halo, .arch .rod-swing, .arch .sink, .arch .motor-can { transition: none; }
+.arch.kick .cmd { filter: drop-shadow(0 0 8px var(--accent)) brightness(1.4); }
+.arch.kick .led.act, .arch.kick .ok { fill: var(--accent); }
+@media (prefers-reduced-motion: reduce) { .arch, .arch::before, .arch .display, .arch .p-screen { animation: none; } }
+.arch { border-color: transparent; }
+/* DevKitC-1 details: header pads seen from the top, pin names, the real USB-C shape */
+.arch .esp .pad { fill: #c9a95a; }
+.arch .esp .pad-in { fill: #0b0b0e; }
+.arch .esp text.pinlbl { fill: #e6e4ec; opacity: .75; font: 600 3.6px var(--font-mono); }
+.arch .esp .usbc-in { fill: #1a1a20; }
+.arch .esp text.silk.name { font-size: 5.6px; opacity: .8; }
+.arch .esp .can-t { font-size: 5.8px; }
+/* Wi-Fi marks: upright, centred, lighting up from the dot outwards */
+.arch .wifi .dot { fill: var(--accent-2); filter: drop-shadow(0 0 3px var(--accent-2)); }
+.arch .wifi .arc { fill: none; stroke: var(--accent-2); stroke-width: 2.2; stroke-linecap: round; opacity: .18; animation: wifi 1.8s ease-in-out infinite; }
+.arch .wifi .a2 { animation-delay: .22s; } .arch .wifi .a3 { animation-delay: .44s; }
+.arch .wifi.w-esp .arc { animation-delay: .9s; } .arch .wifi.w-esp .a2 { animation-delay: 1.12s; } .arch .wifi.w-esp .a3 { animation-delay: 1.34s; }
+@keyframes wifi { 0%, 60%, 100% { opacity: .18; filter: none; } 20% { opacity: 1; filter: drop-shadow(0 0 4px var(--accent-2)); } }

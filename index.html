@@ -127,25 +127,171 @@
     </ol>
 
     <figure class="arch reveal">
-      <svg viewBox="0 0 960 250" role="img" aria-label="System diagram: the PC app and the phone send commands to the ESP32-S3 and get the state back; the board drives the motor and reads two encoders on the cart and rod">
+      <svg viewBox="0 0 1100 470" role="img" aria-label="System diagram: a laptop running the ImGui app on USB serial and a phone on Wi-Fi talk to an ESP32-S3 DevKitC board; the board drives a motor driver and the motor that moves the cart on a 1 m 20 by 40 rail, drawn to scale from the mechanical file, and reads the encoders">
         <defs>
-          <linearGradient id="arch-core" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--accent)"/><stop offset=".5" stop-color="var(--accent-3)"/><stop offset="1" stop-color="var(--accent-2)"/></linearGradient>
+          <linearGradient id="arch-core" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--accent)"/><stop offset=".5" stop-color="var(--accent-3)"/><stop offset="1" stop-color="var(--accent-2)"/><animateTransform attributeName="gradientTransform" type="rotate" from="0 .5 .5" to="360 .5 .5" dur="7s" repeatCount="indefinite"/></linearGradient>
+          <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a9aa4"/><stop offset=".45" stop-color="#6c6c76"/><stop offset="1" stop-color="#83838d"/></linearGradient>
+          <linearGradient id="alu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9bcc4"/><stop offset=".5" stop-color="#868a93"/><stop offset="1" stop-color="#a3a6ae"/></linearGradient>
+          <linearGradient id="rod-alu" gradientUnits="userSpaceOnUse" x1="806.25" y1="0" x2="810.75" y2="0"><stop offset="0" stop-color="#8a6a26"/><stop offset=".45" stop-color="#f1d27a"/><stop offset="1" stop-color="#7a5c1e"/></linearGradient>
+          <pattern id="hdr" width="10.5" height="8" patternUnits="userSpaceOnUse" x="447" y="0"><rect x="1" y="0" width="8" height="8" fill="#1d1d23"/><rect x="3.5" y="2.5" width="3" height="3" fill="#d9b867"/></pattern>
+          <clipPath id="plot-clip"><rect x="176" y="52" width="127" height="93"/></clipPath>
         </defs>
-        <!-- links: a quiet track, a red pulse out (commands) and a blue pulse back (telemetry) -->
-        <g class="wire"><path id="w-pc" d="M262 70 C 332 70, 338 108, 404 108"/><path class="cmd" d="M262 70 C 332 70, 338 108, 404 108"/><path class="tel" d="M262 70 C 332 70, 338 108, 404 108"/></g>
-        <g class="wire"><path d="M262 180 C 332 180, 338 142, 404 142"/><path class="cmd d2" d="M262 180 C 332 180, 338 142, 404 142"/><path class="tel d2" d="M262 180 C 332 180, 338 142, 404 142"/></g>
-        <g class="wire"><path d="M596 125 H 700"/><path class="cmd d3" d="M596 125 H 700"/><path class="tel d3" d="M596 125 H 700"/></g>
 
-        <g class="node"><rect x="22" y="30" width="240" height="80" rx="12"/><text x="42" y="64">PC application</text><text class="small" x="42" y="88">3D twin · live plots · LQR / RL switch</text></g>
-        <g class="node"><rect x="22" y="140" width="240" height="80" rx="12"/><text x="42" y="174">Mobile application</text><text class="small" x="42" y="198">twin · tilt the phone to steer</text></g>
-        <g class="node core"><rect x="404" y="70" width="192" height="110" rx="14"/><text x="426" y="108">ESP32-S3</text><text class="small" x="426" y="134">runs the control loop</text><text class="small" x="426" y="154">enforces the limits</text></g>
-        <g class="node"><rect x="700" y="70" width="238" height="110" rx="12"/><text x="720" y="108">Cart and rod</text><text class="small" x="720" y="134">motor · two encoders</text><text class="small" x="720" y="154">1 m rail</text>
-          <g class="rig-mini"><path d="M858 160 H 922"/><rect x="879" y="150" width="22" height="10" rx="2"/><path class="rod" d="M890 152 L 904 104"/><circle cx="904" cy="104" r="4"/></g>
+        <!-- ===== cables (drawn first, under the hardware) ===== -->
+        <g class="wire cable"><path d="M338 221 C 384 221, 380 176, 420 176"/><path class="cmd" pathLength="100" d="M338 221 C 384 221, 380 176, 420 176"/><path class="tel" pathLength="100" d="M338 221 C 384 221, 380 176, 420 176"/></g>
+        <rect class="plug" x="410" y="171" width="16" height="10" rx="3"/>
+        <g class="wire air"><path d="M144 330 C 330 430, 600 330, 690 236"/><path class="cmd d2" pathLength="100" d="M144 330 C 330 430, 600 330, 690 236"/><path class="tel d2" pathLength="100" d="M144 330 C 330 430, 600 330, 690 236"/></g>
+        <g class="jumpers"><path class="j1" d="M618.2 157 C 618 128, 704 140, 724 188"/><path class="j2" d="M628 157 C 628 134, 698 150, 724 198"/><path class="j3" d="M637.8 157 C 638 140, 692 160, 724 208"/>
+          <path class="cmd d3" pathLength="100" d="M628 157 C 628 134, 698 150, 724 198"/></g>
+        <g class="wire enc-cable"><path d="M830 418 C 770 404, 700 300, 652 254"/><path class="tel d3" pathLength="100" d="M830 418 C 770 404, 700 300, 652 254"/></g>
+        <g class="motor-leads"><path class="lead r" d="M779 235 C 800 300, 1068 290, 1047 443"/><path class="lead k" d="M769 235 C 790 310, 1058 300, 1039 443"/></g>
+
+        <!-- ===== laptop running the ImGui app ===== -->
+        <g class="laptop">
+          <title>PC application: digital twin, live plots of x, ẋ, θ, θ̇ and the LQR / RL switch, over USB serial</title>
+          <rect class="lid" x="20" y="14" width="300" height="198" rx="10"/>
+          <rect class="display" x="30" y="24" width="280" height="178" rx="3"/>
+          <circle class="cam" cx="170" cy="19" r="1.6"/>
+          <g class="gui">
+            <rect class="menubar" x="30" y="24" width="280" height="10"/>
+            <text class="ui dim" x="36" y="31.5">File   View   Connection   Help</text>
+            <!-- docked window: digital twin -->
+            <rect class="win" x="33" y="37" width="136" height="112" rx="2"/><rect class="title" x="33" y="37" width="136" height="10" rx="2"/>
+            <text class="ui" x="38" y="44.5">Digital twin</text>
+            <path class="floor" d="M40 140 L162 140 M52 128 L150 128 M62 118 L140 118 M101 112 L70 140 M101 112 L132 140 M101 112 L101 140"/>
+            <path class="rail3d" d="M48 132 L154 132 L148 126 L54 126 Z"/>
+            <g class="twin-move"><g class="twin-swing"><path class="twin-rod" d="M101 127 L101 68"/><circle class="twin-tip" cx="101" cy="68" r="3"/></g>
+            <rect class="cart3d" x="92" y="122" width="18" height="8" rx="1"/></g>
+            <!-- docked window: live plots -->
+            <rect class="win" x="172" y="37" width="135" height="112" rx="2"/><rect class="title" x="172" y="37" width="135" height="10" rx="2"/>
+            <text class="ui" x="177" y="44.5">Live state</text>
+            <path class="axis" d="M176 52 V145 H303 M176 80 H303 M176 124 H303"/>
+            <g clip-path="url(#plot-clip)">
+              <polyline class="sig a" id="plot-th" points="176,80 303,80"/>
+              <polyline class="sig b" id="plot-x" points="176,124 303,124"/>
+            </g>
+            <text class="ui dim" id="gui-read" x="177" y="141.5"></text>
+            <text class="ui leg a" x="282" y="58">θ</text><text class="ui leg b" x="292" y="58">x</text>
+            <!-- docked window: controller -->
+            <rect class="win" x="33" y="152" width="136" height="47" rx="2"/><rect class="title" x="33" y="152" width="136" height="10" rx="2"/>
+            <text class="ui" x="38" y="159.5">Controller</text>
+            <circle class="radio on" cx="42" cy="171" r="3"/><text class="ui" x="49" y="173.5">LQR</text>
+            <circle class="radio" cx="75" cy="171" r="3"/><text class="ui" x="82" y="173.5">RL policy</text>
+            <rect class="ui-btn" x="38" y="181" width="50" height="12" rx="2"/><text class="ui" x="44" y="189.5">Swing up</text>
+            <rect class="ui-btn" x="92" y="181" width="40" height="12" rx="2"/><text class="ui" x="99" y="189.5">Home</text>
+            <!-- docked window: connection -->
+            <rect class="win" x="172" y="152" width="135" height="47" rx="2"/><rect class="title" x="172" y="152" width="135" height="10" rx="2"/>
+            <text class="ui" x="177" y="159.5">Connection</text>
+            <circle class="ok" cx="180" cy="171" r="2.6"/><text class="ui" x="186" y="173.5">COM3 · connected</text>
+            <rect class="estop" x="250" y="179" width="52" height="15" rx="3"/><text class="ui strong" x="259" y="189">E-STOP</text>
+            
+          </g>
+          <path class="deck" d="M4 213 H336 L331 225 Q329 230 323 230 H17 Q11 230 9 225 Z"/>
+          <rect class="lip" x="144" y="213" width="52" height="4" rx="2"/>
+        </g>
+        <text x="20" y="262">PC application</text><text class="small" x="20" y="282">C++ · ImGui · ImPlot · OpenGL</text>
+
+        <!-- ===== phone running the Flutter app ===== -->
+        <g class="phone">
+          <title>Mobile application: the same twin over Wi-Fi; tilting the phone sets the cart target</title>
+          <rect class="p-body" x="56" y="292" width="82" height="164" rx="15"/>
+          <rect class="p-screen" x="60" y="296" width="74" height="156" rx="12"/>
+          <circle class="p-cam" cx="97" cy="303" r="2.2"/>
+          <rect class="p-side" x="138" y="330" width="2" height="22" rx="1"/>
+          <text class="ui strong" x="66" y="318">BALERION</text><circle class="ok" cx="126" cy="315.5" r="2.2"/>
+          <path class="mini-rail" d="M66 356 H128"/>
+          <g class="p-move"><g class="p-swing"><path class="mini-rod" d="M97 351 L97 326"/><circle class="mini-tip" cx="97" cy="326" r="2.6"/></g>
+          <rect class="mini-cart" x="90" y="350" width="14" height="6" rx="1.2"/></g>
+          <text class="ui dim" id="ph-x" x="66" y="372">x  +0.00 m</text><text class="ui dim" id="ph-th" x="102" y="372">θ  0.0°</text>
+          <rect class="p-btn" x="66" y="380" width="62" height="16" rx="5"/><text class="ui strong" x="80" y="391">Swing up</text>
+          <rect class="p-stop" x="66" y="402" width="62" height="26" rx="7"/><text class="ui strong big" x="81" y="419">STOP</text>
+          <rect class="p-home" x="84" y="440" width="26" height="3" rx="1.5"/>
+        </g>
+        <g class="wifi w-phone"><circle class="dot" cx="156" cy="308" r="1.9"/><path class="arc a1" d="M152.11 304.11 A5.5 5.5 0 0 1 159.89 304.11"/><path class="arc a2" d="M148.93 300.93 A10 10 0 0 1 163.07 300.93"/><path class="arc a3" d="M145.75 297.75 A14.5 14.5 0 0 1 166.25 297.75"/></g>
+        <text x="164" y="362">Mobile application</text><text class="small" x="164" y="382">Flutter · tilt the phone to steer</text>
+
+        <!-- ===== ESP32-S3-DevKitC-1 ===== -->
+        <g class="esp">
+          <title>ESP32-S3-DevKitC-1: reads both encoders, runs the controller and drives the motor</title>
+          <rect class="pcb" x="430" y="152" width="270" height="98" rx="3"/>
+          <g class="copper"><path d="M450 183 H470 V190 H502"/><path d="M450 219 H500"/><path d="M514 219 H540 V206 H602"/><path d="M517 178 H560 V190 H602"/><path d="M587 200 H602"/></g>
+          <g class="copper-pulse"><path pathLength="100" d="M450 219 H500"/><path class="q2" pathLength="100" d="M514 219 H540 V206 H602"/><path class="q3" pathLength="100" d="M517 178 H560 V190 H602"/><path class="q4" pathLength="100" d="M450 183 H470 V190 H502"/></g>
+          <rect class="pad" x="644.9" y="154.4" width="5.2" height="5.2" rx="0"/><circle class="pad-in" cx="647.5" cy="157" r="1.1"/><rect class="pad" x="644.9" y="242.4" width="5.2" height="5.2" rx="2.6"/><circle class="pad-in" cx="647.5" cy="245" r="1.1"/><rect class="pad" x="635.1" y="154.4" width="5.2" height="5.2" rx="2.6"/><circle class="pad-in" cx="637.7" cy="157" r="1.1"/><rect class="pad" x="635.1" y="242.4" width="5.2" height="5.2" rx="2.6"/><circle class="pad-in" cx="637.7" cy="245" r="1.1"/><rect class="pad" x="625.3" y="154.4" width="5.2" height="5.2" rx="2.6"/><circle class="pad-in" cx="627.9" cy="157" r="1.1"/><rect class="pad" x="625.3" y="242.4" width="5.2" height="5.2" rx="2.6"/><circle class="pad-in" cx="627.9" cy="245" r="1.1"/><rect class="pad" x="615.5" y="154.4" width="5.2" height="5.2" rx="2.6"/><circle class="pad-in" cx="618.1" cy="157" r="1.1"/><rect class="pad" x="615.5" y="242.4" width="5.2" height="5.2" rx="2.6"/><circle class="pad-in" cx="618.1" cy="245" r="1.1"/><rect class="pad" x="605.7" y="154.4" width="5.2" height="5.2" rx="2.6"/><circle class="pad-in" cx="608.3" cy="157" r="1.1"/><rect class="pad" x="605.7" y="242.4" width="5.2" height="5.2" rx="2.6"/><circle class="pad-in" cx="608.3" cy="245" r="1.1"/><rect class="pad" x="595.9" y="154.4" width="5.2" height="5.2" rx="2.6"/><circle class="pad-in" cx="598.5" cy="157" r="1.1"/><rect class="pad" x="595.9" y="242.4" width="5.2" height="5.2" rx="2.6"/><circle class="pad-in" cx="598.5" cy="245" r="1.1"/><rect class="pad" x="586.1" y="154.4" width="5.2" height="5.2" rx="2.6"/><circle class="pad-in" cx="588.7" cy="157" r="1.1"/><rect class="pad" x="586.1" y="242.4" width="5.2" height="5.2" rx="2.6"/><circle class="pad-in" cx="588.7" cy="245" r="1.1"/><rect class="pad" x="576.3" y="154.4" width="5.2" height="5.2" rx="2.6"/><circle class="pad-in" cx="578.9" cy="157" r="1.1"/><rect class="pad" x="576.3" y="242.4" width="5.2" height="5.2" rx="2.6"/><circle class="pad-in" cx="578.9" cy="245" r="1.1"/><rect class="pad" x="566.5" y="154.4" width="5.2" height="5.2" rx="2.6"/><circle class="pad-in" cx="569.1" cy="157" r="1.1"/><rect class="pad" x="566.5" y="242.4" width="5.2" height="5.2" rx="2.6"/><circle class="pad-in" cx="569.1" cy="245" r="1.1"/><rect class="pad" x="556.7" y="154.4" width="5.2" height="5.2" rx="2.6"/><circle class="pad-in" cx="559.3" cy="157" r="1.1"/><rect class="pad" x="556.7" y="242.4" width="5.2" height="5.2" rx="2.6"/><circle class="pad-in" cx="559.3" cy="245" r="1.1"/><rect class="pad" x="546.9" y="154.4" width="5.2" height="5.2" rx="2.6"/><circle class="pad-in" cx="549.5" cy="157" r="1.1"/><rect class="pad" x="546.9" y="242.4" width="5.2" height="5.2" rx="2.6"/><circle class="pad-in" cx="549.5" cy="245" r="1.1"/><rect class="pad" x="537.1" y="154.4" width="5.2" height="5.2" rx="2.6"/><circle class="pad-in" cx="539.7" cy="157" r="1.1"/><rect class="pad" x="537.1" y="242.4" width="5.2" height="5.2" rx="2.6"/><circle class="pad-in" cx="539.7" cy="245" r="1.1"/><rect class="pad" x="527.3" y="154.4" width="5.2" height="5.2" rx="2.6"/><circle class="pad-in" cx="529.9" cy="157" r="1.1"/><rect class="pad" x="527.3" y="242.4" width="5.2" height="5.2" rx="2.6"/><circle class="pad-in" cx="529.9" cy="245" r="1.1"/><rect class="pad" x="517.5" y="154.4" width="5.2" height="5.2" rx="2.6"/><circle class="pad-in" cx="520.1" cy="157" r="1.1"/><rect class="pad" x="517.5" y="242.4" width="5.2" height="5.2" rx="2.6"/><circle class="pad-in" cx="520.1" cy="245" r="1.1"/><rect class="pad" x="507.7" y="154.4" width="5.2" height="5.2" rx="2.6"/><circle class="pad-in" cx="510.3" cy="157" r="1.1"/><rect class="pad" x="507.7" y="242.4" width="5.2" height="5.2" rx="2.6"/><circle class="pad-in" cx="510.3" cy="245" r="1.1"/><rect class="pad" x="497.9" y="154.4" width="5.2" height="5.2" rx="2.6"/><circle class="pad-in" cx="500.5" cy="157" r="1.1"/><rect class="pad" x="497.9" y="242.4" width="5.2" height="5.2" rx="2.6"/><circle class="pad-in" cx="500.5" cy="245" r="1.1"/><rect class="pad" x="488.1" y="154.4" width="5.2" height="5.2" rx="2.6"/><circle class="pad-in" cx="490.7" cy="157" r="1.1"/><rect class="pad" x="488.1" y="242.4" width="5.2" height="5.2" rx="2.6"/><circle class="pad-in" cx="490.7" cy="245" r="1.1"/><rect class="pad" x="478.3" y="154.4" width="5.2" height="5.2" rx="2.6"/><circle class="pad-in" cx="480.9" cy="157" r="1.1"/><rect class="pad" x="478.3" y="242.4" width="5.2" height="5.2" rx="2.6"/><circle class="pad-in" cx="480.9" cy="245" r="1.1"/><rect class="pad" x="468.5" y="154.4" width="5.2" height="5.2" rx="2.6"/><circle class="pad-in" cx="471.1" cy="157" r="1.1"/><rect class="pad" x="468.5" y="242.4" width="5.2" height="5.2" rx="2.6"/><circle class="pad-in" cx="471.1" cy="245" r="1.1"/><rect class="pad" x="458.7" y="154.4" width="5.2" height="5.2" rx="2.6"/><circle class="pad-in" cx="461.3" cy="157" r="1.1"/><rect class="pad" x="458.7" y="242.4" width="5.2" height="5.2" rx="2.6"/><circle class="pad-in" cx="461.3" cy="245" r="1.1"/><rect class="pad" x="448.9" y="154.4" width="5.2" height="5.2" rx="2.6"/><circle class="pad-in" cx="451.5" cy="157" r="1.1"/><rect class="pad" x="448.9" y="242.4" width="5.2" height="5.2" rx="2.6"/><circle class="pad-in" cx="451.5" cy="245" r="1.1"/><rect class="pad" x="439.1" y="154.4" width="5.2" height="5.2" rx="2.6"/><circle class="pad-in" cx="441.7" cy="157" r="1.1"/><rect class="pad" x="439.1" y="242.4" width="5.2" height="5.2" rx="2.6"/><circle class="pad-in" cx="441.7" cy="245" r="1.1"/>
+          <text class="pinlbl" x="647.5" y="166" text-anchor="middle">3V3</text><text class="pinlbl" x="647.5" y="238" text-anchor="middle">G</text><text class="pinlbl" x="637.7" y="166" text-anchor="middle">3V3</text><text class="pinlbl" x="637.7" y="238" text-anchor="middle">TX</text><text class="pinlbl" x="627.9" y="166" text-anchor="middle">RST</text><text class="pinlbl" x="627.9" y="238" text-anchor="middle">RX</text><text class="pinlbl" x="618.1" y="166" text-anchor="middle">4</text><text class="pinlbl" x="618.1" y="238" text-anchor="middle">1</text><text class="pinlbl" x="608.3" y="166" text-anchor="middle">5</text><text class="pinlbl" x="608.3" y="238" text-anchor="middle">2</text><text class="pinlbl" x="598.5" y="166" text-anchor="middle">6</text><text class="pinlbl" x="598.5" y="238" text-anchor="middle">42</text><text class="pinlbl" x="588.7" y="166" text-anchor="middle">7</text><text class="pinlbl" x="588.7" y="238" text-anchor="middle">41</text><text class="pinlbl" x="578.9" y="166" text-anchor="middle">15</text><text class="pinlbl" x="578.9" y="238" text-anchor="middle">40</text><text class="pinlbl" x="569.1" y="166" text-anchor="middle">16</text><text class="pinlbl" x="569.1" y="238" text-anchor="middle">39</text><text class="pinlbl" x="559.3" y="166" text-anchor="middle">17</text><text class="pinlbl" x="559.3" y="238" text-anchor="middle">38</text><text class="pinlbl" x="549.5" y="166" text-anchor="middle">18</text><text class="pinlbl" x="549.5" y="238" text-anchor="middle">37</text><text class="pinlbl" x="539.7" y="166" text-anchor="middle">8</text><text class="pinlbl" x="539.7" y="238" text-anchor="middle">36</text><text class="pinlbl" x="529.9" y="166" text-anchor="middle">3</text><text class="pinlbl" x="529.9" y="238" text-anchor="middle">35</text><text class="pinlbl" x="520.1" y="166" text-anchor="middle">46</text><text class="pinlbl" x="520.1" y="238" text-anchor="middle">0</text><text class="pinlbl" x="510.3" y="166" text-anchor="middle">9</text><text class="pinlbl" x="510.3" y="238" text-anchor="middle">45</text><text class="pinlbl" x="500.5" y="166" text-anchor="middle">10</text><text class="pinlbl" x="500.5" y="238" text-anchor="middle">48</text><text class="pinlbl" x="490.7" y="166" text-anchor="middle">11</text><text class="pinlbl" x="490.7" y="238" text-anchor="middle">47</text><text class="pinlbl" x="480.9" y="166" text-anchor="middle">12</text><text class="pinlbl" x="480.9" y="238" text-anchor="middle">21</text><text class="pinlbl" x="471.1" y="166" text-anchor="middle">13</text><text class="pinlbl" x="471.1" y="238" text-anchor="middle">20</text><text class="pinlbl" x="461.3" y="166" text-anchor="middle">14</text><text class="pinlbl" x="461.3" y="238" text-anchor="middle">19</text><text class="pinlbl" x="451.5" y="166" text-anchor="middle">5V</text><text class="pinlbl" x="451.5" y="238" text-anchor="middle">G</text><text class="pinlbl" x="441.7" y="166" text-anchor="middle">G</text><text class="pinlbl" x="441.7" y="238" text-anchor="middle">G</text>
+          <!-- USB-C: "USB" (native) and "UART" (CP2102N bridge) -->
+          <rect class="usbc" x="425" y="170" width="25" height="26" rx="4"/><rect class="usbc-in" x="429" y="175" width="5" height="16" rx="2.5"/>
+          <rect class="usbc" x="425" y="206" width="25" height="26" rx="4"/><rect class="usbc-in" x="429" y="211" width="5" height="16" rx="2.5"/>
+          <text class="silk" x="453" y="199">USB</text><text class="silk" x="453" y="207">UART</text>
+          <rect class="tact" x="462" y="170" width="13" height="11" rx="1.5"/><circle class="tact-in" cx="468.5" cy="175.5" r="2.8"/><text class="silk" x="478" y="178">BOOT</text>
+          <rect class="tact" x="462" y="221" width="13" height="11" rx="1.5"/><circle class="tact-in" cx="468.5" cy="226.5" r="2.8"/><text class="silk" x="478" y="229">RST</text>
+          <rect class="ic" x="502" y="172" width="15" height="12" rx=".8"/><rect class="ic" x="505" y="168" width="9" height="4"/>
+          <rect class="ic" x="500" y="212" width="14" height="14" rx="1"/>
+          <rect class="smd" x="520" y="214" width="5" height="2.6"/><rect class="smd" x="520" y="220" width="5" height="2.6"/><rect class="smd" x="524" y="176" width="5" height="2.6"/><rect class="smd" x="534" y="176" width="5" height="2.6"/><rect class="smd" x="570" y="214" width="2.6" height="5"/>
+          <rect class="led pwr" x="524" y="185" width="5" height="3.4" rx=".8"/><text class="silk" x="531" y="188">PWR</text>
+          <rect class="led rgb" x="584" y="208" width="9" height="9" rx="1.6"/><text class="silk" x="583" y="224">RGB</text>
+          <text class="silk name" x="522" y="203">ESP32-S3-DevKitC-1</text>
+          <!-- WROOM-1 module: 18 × 25.5 mm, antenna at the board end -->
+          <rect class="module" x="602" y="166.5" width="98" height="69" rx="1.5"/>
+          <rect class="can" x="604" y="168.5" width="72" height="65" rx="1.5"/>
+          <rect class="can-edge" x="606.5" y="171" width="67" height="60" rx="1"/>
+          <text class="can-t" x="610" y="197">ESP32-S3-WROOM-1</text>
+          <text class="can-s" x="610" y="208">Espressif</text>
+          <path class="meander" d="M681 172 v56 M681 172 h7 v9 h7 v-9 M688 181 v9 h7 M688 190 v9 h7 v-9 M688 199 v9 h7 M688 208 v9 h7 v-9 M688 217 v9 h7"/>
+        </g>
+        <g class="wifi w-esp"><circle class="dot" cx="690.5" cy="146" r="1.9"/><path class="arc a1" d="M686.61 142.11 A5.5 5.5 0 0 1 694.39 142.11"/><path class="arc a2" d="M683.43 138.93 A10 10 0 0 1 697.57 138.93"/><path class="arc a3" d="M680.25 135.75 A14.5 14.5 0 0 1 700.75 135.75"/></g>
+        <text x="430" y="292">ESP32-S3</text><text class="small" x="430" y="312">runs the control loop · enforces the limits</text>
+
+        <!-- ===== motor driver ===== -->
+        <g class="driver">
+          <title>Motor driver: turns the board's PWM and direction signals into motor current</title>
+          <rect class="d-pcb" x="724" y="176" width="66" height="64" rx="3"/>
+          <rect class="sink" x="730" y="181" width="54" height="25" rx="1"/>
+          <path class="fins" d="M735 181 V206 M741 181 V206 M747 181 V206 M753 181 V206 M759 181 V206 M765 181 V206 M771 181 V206 M777 181 V206"/>
+          <rect class="term" x="729" y="224" width="22" height="11" rx="1"/><rect class="term" x="763" y="224" width="22" height="11" rx="1"/>
+          <circle class="screw" cx="735" cy="229.5" r="2.2"/><circle class="screw" cx="745" cy="229.5" r="2.2"/><circle class="screw" cx="769" cy="229.5" r="2.2"/><circle class="screw" cx="779" cy="229.5" r="2.2"/>
+          <rect class="led pwr" x="729" y="212" width="5" height="4" rx="1"/>
+          <text class="silk" x="738" y="217">MOTOR DRIVER</text>
         </g>
 
-        <text class="tag" x="300" y="56">USB serial</text>
-        <text class="tag" x="300" y="208">Wi-Fi · WebSocket</text>
-        <text class="tag" x="612" y="112">motor PWM</text><text class="tag" x="612" y="148">encoders</text>
+        <!-- ===== the mechanism, front view, to scale from the mechanical file (Şekil 1): 0.45 px per mm ===== -->
+        <g class="rig">
+          <title>Cart and rod: 1 m V-slot 2040 rail, GT2 belt, gantry carriage, 335 mm brass rod on a bearing with an encoder</title>
+          <!-- motor behind the right plate, idler on the left -->
+          <rect class="plate-p" x="1030" y="424" width="30" height="46" rx="2"/><rect class="plate-p" x="563" y="424" width="24" height="46" rx="2"/>
+          <circle class="motor-can" cx="1042.5" cy="456" r="13"/>
+          <!-- belt loop, under the rail: upper run clamped to the carriage -->
+          <path class="belt bot" d="M574.5 464 H1042.5"/>
+          <path class="belt top" d="M574.5 448 H1042.5"/>
+          <g class="pulley-spin"><circle class="pulley" cx="1042.5" cy="456" r="8"/><path class="spokes" d="M1042.5 449.5 V462.5 M1036 456 H1049"/><circle class="hub" cx="1042.5" cy="456" r="2.2"/></g>
+          <g class="idler-spin"><circle class="pulley idler" cx="574.5" cy="456" r="8"/><path class="spokes" d="M574.5 449.5 V462.5 M568 456 H581"/><circle class="hub" cx="574.5" cy="456" r="2.2"/></g>
+          <!-- V-slot 2040 rail, 1000 mm -->
+          <rect class="profile" x="583.5" y="430" width="450" height="9" rx="1"/>
+          <path class="slot" d="M585 434.5 H1032"/>
+          <path class="profile-hi" d="M585 431 H1032"/>
+          <rect class="bumper" x="610.5" y="423" width="6.75" height="7" rx="1"/><rect class="bumper" x="1000" y="423" width="6.75" height="7" rx="1"/>
+          <rect class="limit" x="619.5" y="439" width="9" height="6" rx="1"/><rect class="limit" x="988.5" y="439" width="9" height="6" rx="1"/>
+          <!-- carriage -->
+          <g class="cart-move">
+            <rect class="hanger" x="806" y="430" width="5" height="18"/>
+            <rect class="clamp" x="795" y="445.5" width="27" height="6" rx="1"/>
+            <circle class="wheel" cx="790" cy="432" r="4.2"/><circle class="wheel" cx="827" cy="432" r="4.2"/>
+            <rect class="plate" x="779.25" y="425.5" width="58.5" height="4.5" rx="1"/>
+            <rect class="encoder" x="818" y="413" width="12" height="9" rx="1.5"/>
+            <path class="ubracket" d="M799.5 425.5 V411 H817.5 V425.5"/>
+            <g class="rod-swing">
+              <circle class="tip-halo" cx="808.5" cy="266" r="26"/>
+              <rect class="rod" x="806.25" y="267.25" width="4.5" height="150.75" rx="2.25"/>
+              <rect class="disc" x="795" y="264" width="27" height="4" rx="1.2"/>
+            </g>
+            <circle class="bearing" cx="808.5" cy="418" r="5"/><circle class="axle" cx="808.5" cy="418" r="1.8"/>
+          </g>
+        </g>
+        <text x="884" y="196">Cart and rod</text><text class="small" x="884" y="216">1 m V-slot rail · GT2 belt</text><text class="small" x="884" y="234">335 mm brass rod, free to turn</text>
+
+        <text class="tag" x="330" y="150">USB-C · serial</text>
+        <text class="tag" x="290" y="420">Wi-Fi · WebSocket</text>
+        <text class="tag" x="590" y="124">PWM · DIR</text>
+        <text class="tag" x="752" y="352">encoder → θ</text><text class="tag" x="724" y="168">motor driver</text>
       </svg>
       <ul class="arch-list">
         <li><b>PC application</b> ⇄ USB serial ⇄ <b>ESP32-S3</b></li>
@@ -236,5 +382,6 @@
 <script src="assets/core.js"></script>
 <script src="assets/pendulum.js"></script>
 <script src="assets/home.js"></script>
+<script src="assets/arch.js"></script>
 </body>
 </html>
