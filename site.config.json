@@ -1,0 +1,59 @@
+{
+  "org": "CENG-Group-9",
+  "repos": [
+    {
+      "name": "inverted-pendulum-stabilizer",
+      "module_root": "src",
+      "module_depth": 2
+    },
+    {
+      "name": "pendulum-mobile-app",
+      "module_root": "lib",
+      "module_depth": 1
+    }
+  ],
+  "exclude_globs": [
+    "**/*.lock",
+    "**/pubspec.lock",
+    "**/build/**",
+    "**/.dart_tool/**",
+    ".opencode/**",
+    ".claude/**",
+    ".handoff/**",
+    "**/*.mp4",
+    "**/*.png",
+    "**/*.jpg",
+    "**/*.pdf",
+    "ios/**",
+    "android/**",
+    "**/generated/**",
+    "**/libs/**"
+  ],
+  "aliases": {
+    "yavuz": "yavuzavcii"
+  },
+  "members": [
+    "ahmetyusufmermi",
+    "burakdrkn",
+    "emircankarakus-code",
+    "k256067-alt",
+    "kenanemirkilic",
+    "nicolakesla",
+    "rizaeyt",
+    "seniih",
+    "yavuzavcii",
+    "yitbicak"
+  ],
+  "member_names": {
+    "ahmetyusufmermi": "Ahmet Yusuf Mermi",
+    "burakdrkn": "Ahmet Burak Durukanoğlu",
+    "k256067-alt": "Fatima Zehra",
+    "nicolakesla": "Alperen Şahin",
+    "rizaeyt": "Ali Rıza",
+    "seniih": "Ahmet Senih Demirel",
+    "yavuzavcii": "Yavuz Avcı",
+    "emircankarakus-code": "Emircan Karakuş",
+    "kenanemirkilic": "Kenan Emir Kılıç",
+    "yitbicak": "Yiğit Bıçak"
+  }
+}

@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en" data-root="..">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Activity · Balerion</title>
+<meta name="description" content="Team activity across every CENG-Group-9 repository: commits, people, modules, pull requests and reviews.">
+<meta name="theme-color" content="#0b0a0d">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Activity · Balerion">
+<meta property="og:description" content="Team activity across every CENG-Group-9 repository: commits, people, modules, pull requests and reviews.">
+<meta property="og:url" content="https://ceng-group-9.github.io/activity/">
+<meta property="og:image" content="https://ceng-group-9.github.io/assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='22' width='24' height='6' rx='2' fill='%23ff2d3d'/%3E%3Cpath d='M16 24 L21 5' stroke='%23ff2d3d' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='21' cy='5' r='3.5' fill='%23ff2d3d'/%3E%3C/svg%3E">
+<script>try{const t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/activity.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="../">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="17" width="18" height="4" rx="1.5"/><path d="M12 19 L16 4"/><circle cx="16" cy="4" r="2" fill="currentColor"/></svg>
+      BALERION
+    </a>
+    <nav class="nav-links">
+      <a href="../">Overview</a>
+      <a href="./" aria-current="page">Activity</a>
+      <a href="../plan/">Plan</a>
+      <a href="../team/">Team</a>
+      <a href="https://github.com/CENG-Group-9" target="_blank" rel="noopener">GitHub ↗</a>
+    </nav>
+    <button class="icon-btn" id="theme" type="button" aria-label="Toggle theme"></button>
+  </div>
+</header>
+
+<main>
+<section class="block page-top" id="activity">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><div class="eyebrow">Activity</div><h1 class="page-title">Team activity</h1>
+      <p>What the team has pushed, by week, person and module.</p></div>
+    </div>
+    <div class="banner" id="banner" hidden></div>
+    <div class="controls">
+      <div class="seg" id="repo-seg" role="group" aria-label="Repository"></div>
+      <div class="seg" id="range-seg" role="group" aria-label="Time range">
+        <button type="button" data-v="all" aria-pressed="true">All time</button>
+        <button type="button" data-v="90" aria-pressed="false">90 days</button>
+        <button type="button" data-v="30" aria-pressed="false">30 days</button>
+        <button type="button" data-v="7" aria-pressed="false">7 days</button>
+      </div>
+      <span class="updated" id="updated">Loading…</span>
+    </div>
+
+    <div class="kpis" id="kpis"></div>
+
+    <div class="stack">
+      <div class="card">
+        <h3>Commits per week</h3>
+        <div class="chart-box" id="c-weekly"></div>
+      </div>
+
+      <div class="grid-2" id="when-grid">
+        <div class="card">
+          <h3>Every day, last 6 months</h3>
+          <p class="sub">One square per day. Darker means more commits.</p>
+          <div class="calendar" id="calendar"></div>
+          <p class="sub when-note" id="when-note" hidden></p>
+        </div>
+        <div class="card" id="punch-card">
+          <h3>When we work</h3>
+          <p class="sub">Commits by weekday and hour, in each author's own clock.</p>
+          <div class="punch" id="punch"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>People</h3>
+        <p class="sub">All team members. Click a column to sort, or a name for their page.</p>
+        <div class="table-wrap"><table id="people"></table></div>
+      </div>
+
+      <div class="card">
+        <h3>Who works on which module</h3>
+        <p class="sub">Lines changed per person and module. Darker means more work.</p>
+        <div class="table-wrap"><table class="heat" id="heat"></table></div>
+      </div>
+
+      <div class="grid-2" id="mod-grid">
+        <div class="card">
+          <h3>Modules</h3>
+          <p class="sub">Lines added (solid) and deleted (faded), colored by repository.</p>
+          <div class="chart-box" id="c-modules"></div>
+        </div>
+        <div class="card" id="pulls-card" hidden>
+          <h3>Pull requests</h3>
+          <div id="pulls"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Recent commits</h3>
+        <p class="sub">"branch" marks work not yet on main.</p>
+        <ul class="feed" id="feed"></ul>
+      </div>
+    </div>
+  </div>
+</section>
+<div class="wrap"><p class="method-note">Counts exclude merge commits, vendored libraries, lock files and build output, across every branch of every repository.</p></div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Balerion · Gebze Technical University · CSE396 Group 9</span>
+    <span><a href="https://github.com/CENG-Group-9/inverted-pendulum-stabilizer" target="_blank" rel="noopener">inverted-pendulum-stabilizer</a> · <a href="https://github.com/CENG-Group-9/pendulum-mobile-app" target="_blank" rel="noopener">pendulum-mobile-app</a></span>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" integrity="sha512-CQBWl4fJHWbryGE+Pc7UAxWMUMNMWzWxF4SQo9CgkJIN1kx6djDQZjh3Y8SZ1d+6I+1zze6Z7kHXO7q3UyZAWw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="../assets/core.js"></script>
+<script src="../assets/activity.js"></script>
+</body>
+</html>

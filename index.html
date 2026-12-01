@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Balerion · Inverted Pendulum</title>
+<meta name="description" content="Balerion: GTU CSE396 Group 9 balances a rod on a moving cart, from hanging down to upright. Project overview and live team activity.">
+<meta name="theme-color" content="#0b0a0d">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Balerion · Inverted Pendulum">
+<meta property="og:description" content="Balerion: GTU CSE396 Group 9 balances a rod on a moving cart, from hanging down to upright. Project overview and live team activity.">
+<meta property="og:url" content="https://ceng-group-9.github.io/">
+<meta property="og:image" content="https://ceng-group-9.github.io/assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='22' width='24' height='6' rx='2' fill='%23ff2d3d'/%3E%3Cpath d='M16 24 L21 5' stroke='%23ff2d3d' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='21' cy='5' r='3.5' fill='%23ff2d3d'/%3E%3C/svg%3E">
+<script>try{const t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}
+(()=>{let seen=false;try{seen=sessionStorage.getItem('intro-seen')==='1'}catch(e){}if(/[?&](introfreeze=|intro=1)/.test(location.search))seen=false;if(seen||matchMedia('(prefers-reduced-motion: reduce)').matches||/[?&]nointro\b/.test(location.search))document.documentElement.classList.add('no-intro')})()</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<div id="intro" aria-hidden="true">
+  <canvas></canvas>
+  <div class="intro-word"><div class="intro-stack"><b class="ghost">BALERION</b><div class="intro-splits"><b class="split r">BALERION</b><b class="split b">BALERION</b></div><b class="fire">BALERION</b><b class="wildfire">BALERION</b></div><span>GTU · CSE396 · Group 9</span></div>
+  <button type="button" class="intro-sound" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19.5 5.5a9 9 0 0 1 0 13"/></svg>
+    Sound
+  </button>
+  <button type="button" class="intro-skip">Skip intro</button>
+</div>
+<script src="assets/intro.js"></script>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="./">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="17" width="18" height="4" rx="1.5"/><path d="M12 19 L16 4"/><circle cx="16" cy="4" r="2" fill="currentColor"/></svg>
+      BALERION
+    </a>
+    <nav class="nav-links">
+      <a href="./" aria-current="page">Overview</a>
+      <a href="activity/">Activity</a>
+      <a href="plan/">Plan</a>
+      <a href="team/">Team</a>
+      <a href="https://github.com/CENG-Group-9" target="_blank" rel="noopener">GitHub ↗</a>
+    </nav>
+    <button class="icon-btn" id="theme" type="button" aria-label="Toggle theme"></button>
+  </div>
+</header>
+
+<main id="top">
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-copy">
+      <h1>Balerion</h1>
+      <p class="lead">Our CSE396 project at Gebze Technical University: a rod on a cart that swings itself up from hanging down, then stays balanced. The control loop runs on an ESP32-S3; a desktop app and a phone app watch it and steer it.</p>
+      <div class="cta">
+        <a class="btn primary" href="activity/">See what the team is doing</a>
+        <a class="text-link" href="#trailer">Watch the app trailer <span aria-hidden="true">↓</span></a>
+      </div>
+      <dl class="facts">
+        <div><dt>commits so far</dt><dd id="hs-commits">—</dd></div>
+        <div><dt>people have pushed code</dt><dd id="hs-people">—</dd></div>
+        <div><dt>days since the first commit</dt><dd id="hs-days">—</dd></div>
+      </dl>
+    </div>
+    <figure class="sim-fig">
+      <div class="sim" aria-label="Interactive cart-pole simulation">
+        <canvas id="sim"></canvas>
+        <div class="sim-hud"><span class="chip mode" id="sim-mode">SWING-UP</span><span class="chip">simulated · 500 Hz</span></div>
+        <div class="sim-readout" id="sim-read"></div>
+      </div>
+      <figcaption>A small simulation of the same idea, running in your browser: energy swing-up, then a state-feedback catch. Drag the rod and let go.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="block" id="build">
+  <div class="wrap">
+    <header class="sec reveal">
+      <h2>How it is built</h2>
+      <p>Four modules, each with its own code and its own people. They only meet through the telemetry and command messages.</p>
+    </header>
+    <ol class="modules">
+      <li class="module reveal">
+        <span class="m-id">M1</span>
+        <div class="m-body">
+          <h3>Control algorithms</h3>
+          <p>LQR and reinforcement learning controllers, designed and trained in a Gymnasium and MuJoCo model of the rig before they run on hardware.</p>
+          <p class="m-io">rod and cart mass, rod and rail length <span aria-label="to">→</span> LQR gains, RL weights</p>
+          <p class="m-tech">Python · NumPy · Gymnasium · MuJoCo</p>
+        </div>
+        <div class="m-people" data-module="M1"></div>
+      </li>
+      <li class="module reveal">
+        <span class="m-id">M2</span>
+        <div class="m-body">
+          <h3>Embedded system</h3>
+          <p>The ESP32-S3 reads two encoders for the cart position and the rod angle, drives the motor and runs the chosen controller. It streams the state to the PC over USB serial and to the phone over Wi-Fi.</p>
+          <p class="m-io">LQR gains, RL weights <span aria-label="to">→</span> x, ẋ, θ, θ̇</p>
+          <p class="m-tech">ESP32-S3 · C++ · motor driver</p>
+        </div>
+        <div class="m-people" data-module="M2"></div>
+      </li>
+      <li class="module reveal">
+        <span class="m-id">M3</span>
+        <div class="m-body">
+          <h3>PC application</h3>
+          <p>Three dockable windows: a 3D digital twin, live plots of the four state values, and the switch that tells the board which controller to run.</p>
+          <p class="m-io">the state stream <span aria-label="to">→</span> the controller choice</p>
+          <p class="m-tech">C++ · ImGui · ImPlot · OpenGL</p>
+        </div>
+        <div class="m-people" data-module="M3"></div>
+      </li>
+      <li class="module reveal">
+        <span class="m-id">M4</span>
+        <div class="m-body">
+          <h3>Mobile application</h3>
+          <p>The same twin on a phone. Tilt the phone and the cart follows; the phone only asks, and the board decides.</p>
+          <p class="m-io">the state stream <span aria-label="to">→</span> a cart target</p>
+          <p class="m-tech">Flutter · Dart · WebSocket</p>
+        </div>
+        <div class="m-people" data-module="M4"></div>
+      </li>
+    </ol>
+
+    <figure class="arch reveal">
+      <svg viewBox="0 0 960 230" role="img" aria-label="System diagram: the PC app and the phone both talk to the ESP32-S3, which drives the cart and reads the rod angle">
+        <path class="link" d="M250 70 H420"/><path class="flow" d="M250 62 H420"/><path class="flow rev" d="M250 78 H420"/>
+        <path class="link" d="M250 160 H420"/><path class="flow" d="M250 152 H420"/><path class="flow rev" d="M250 168 H420"/>
+        <path class="link" d="M600 115 H720"/><path class="flow" d="M600 107 H720"/><path class="flow rev" d="M600 123 H720"/>
+        <g class="node"><rect x="30" y="35" width="220" height="70" rx="10"/><text x="50" y="66">PC application</text><text class="small" x="50" y="88">twin · plots · controller switch</text></g>
+        <g class="node"><rect x="30" y="125" width="220" height="70" rx="10"/><text x="50" y="156">Mobile application</text><text class="small" x="50" y="178">twin · tilt to steer</text></g>
+        <g class="node core"><rect x="420" y="65" width="180" height="100" rx="12"/><text x="440" y="103">ESP32-S3</text><text class="small" x="440" y="125">control loop</text><text class="small" x="440" y="143">safety limits</text></g>
+        <g class="node"><rect x="720" y="65" width="210" height="100" rx="10"/><text x="740" y="103">Cart and rod</text><text class="small" x="740" y="125">motor · two encoders</text><text class="small" x="740" y="143">1 m rail</text></g>
+        <text class="small" x="285" y="50">USB serial</text>
+        <text class="small" x="285" y="140">Wi-Fi · WebSocket</text>
+        <text class="small" x="612" y="95">drive / sense</text>
+      </svg>
+      <ul class="arch-list">
+        <li><b>PC application</b> ⇄ USB serial ⇄ <b>ESP32-S3</b></li>
+        <li><b>Mobile application</b> ⇄ Wi-Fi ⇄ <b>ESP32-S3</b></li>
+        <li><b>ESP32-S3</b> ⇄ motor and two encoders ⇄ <b>cart and rod</b></li>
+      </ul>
+      <figcaption>Who talks to whom: <span class="k-cmd">commands</span> go toward the board, <span class="k-tel">telemetry</span> comes back. The board is the only thing that moves the cart.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="block" id="rig">
+  <div class="wrap rig">
+    <header class="sec reveal">
+      <h2>The rig</h2>
+      <p>Numbers from the mechanical drawings, revision B. Parts that are still being chosen are left out.</p>
+    </header>
+    <dl class="specs reveal">
+      <div><dt>Rail</dt><dd>1 m aluminium profile, 20 × 40</dd></div>
+      <div><dt>Cart travel</dt><dd>840 mm between the end stops</dd></div>
+      <div><dt>Rod</dt><dd>335 mm from pivot to tip, free to turn a full circle</dd></div>
+      <div><dt>Microcontroller</dt><dd>ESP32-S3</dd></div>
+      <div><dt>Control law</dt><dd>LQR or a trained RL policy, picked from the PC app</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="block" id="trailer">
+  <div class="wrap trailer">
+    <div class="trailer-copy reveal">
+      <h2>The app, in 49 seconds</h2>
+      <p>The mobile app running against its built-in simulation: the live twin, one-tap swing-up, driving the cart while it balances, and the emergency stop that is always one tap away.</p>
+    </div>
+    <div class="phone-video reveal">
+      <video src="assets/trailer.mp4" poster="assets/trailer-poster.jpg" controls controlslist="nodownload" preload="none" playsinline></video>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="team-sec">
+  <div class="wrap">
+    <header class="sec reveal">
+      <h2>Team</h2>
+      <p>Who works on which module.</p>
+    </header>
+    <ul class="roster" id="team"></ul>
+    <p class="after"><a class="text-link" href="team/">Each person's commits, modules and pull requests <span aria-hidden="true">→</span></a></p>
+  </div>
+</section>
+
+<section class="block" id="activity">
+  <div class="wrap">
+    <header class="sec reveal">
+      <h2>This week</h2>
+      <p id="week-line">Loading the latest numbers from GitHub…</p>
+    </header>
+    <div class="banner" id="banner" hidden></div>
+    <div class="week reveal">
+      <div id="teaser-spark"></div>
+      <p class="spark-note"><span>26 weeks ago</span><span id="spark-max"></span><span>this week</span></p>
+    </div>
+    <p class="after"><a class="text-link" href="activity/">Full activity <span aria-hidden="true">→</span></a> <a class="text-link" href="plan/">Task plan <span aria-hidden="true">→</span></a></p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <b>Balerion</b>
+      <p>CSE396 Group 9, Gebze Technical University.</p>
+    </div>
+    <div>
+      <b>Code</b>
+      <p><a href="https://github.com/CENG-Group-9/inverted-pendulum-stabilizer" target="_blank" rel="noopener">inverted-pendulum-stabilizer</a><br><a href="https://github.com/CENG-Group-9/pendulum-mobile-app" target="_blank" rel="noopener">pendulum-mobile-app</a></p>
+    </div>
+    <div>
+      <b>Data</b>
+      <p>Rebuilt from GitHub every 6 hours. <span id="foot-updated"></span></p>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/core.js"></script>
+<script src="assets/pendulum.js"></script>
+<script src="assets/home.js"></script>
+</body>
+</html>

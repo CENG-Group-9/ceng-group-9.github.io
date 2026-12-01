@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en" data-root="..">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan · Balerion</title>
+<meta name="description" content="Issue plan for the Balerion inverted pendulum: what is done, what can start now, what is waiting and what blocks what.">
+<meta name="theme-color" content="#0b0a0d">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Plan · Balerion">
+<meta property="og:description" content="Issue plan for the Balerion inverted pendulum: what is done, what can start now, what is waiting and what blocks what.">
+<meta property="og:url" content="https://ceng-group-9.github.io/plan/">
+<meta property="og:image" content="https://ceng-group-9.github.io/assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='22' width='24' height='6' rx='2' fill='%23ff2d3d'/%3E%3Cpath d='M16 24 L21 5' stroke='%23ff2d3d' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='21' cy='5' r='3.5' fill='%23ff2d3d'/%3E%3C/svg%3E">
+<script>try{const t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/plan.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="../">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="17" width="18" height="4" rx="1.5"/><path d="M12 19 L16 4"/><circle cx="16" cy="4" r="2" fill="currentColor"/></svg>
+      BALERION
+    </a>
+    <nav class="nav-links">
+      <a href="../">Overview</a>
+      <a href="../activity/">Activity</a>
+      <a href="./" aria-current="page">Plan</a>
+      <a href="../team/">Team</a>
+      <a href="https://github.com/CENG-Group-9" target="_blank" rel="noopener">GitHub ↗</a>
+    </nav>
+    <button class="icon-btn" id="theme" type="button" aria-label="Toggle theme"></button>
+  </div>
+</header>
+
+<main>
+<section class="block page-top" id="plan">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><div class="eyebrow">Plan</div><h1 class="page-title" id="plan-title">What blocks what</h1>
+      <p id="plan-sub">Loading the plan…</p></div>
+    </div>
+    <div class="banner" id="banner" hidden></div>
+
+    <div id="plan-empty" hidden></div>
+
+    <div id="plan-body" hidden>
+      <div class="kpis" id="kpis"></div>
+
+      <div class="card pl-sec" id="modules-card">
+        <h3>Progress by module</h3>
+        <p class="sub">Done tasks out of all tasks in each module. Click a module to filter the map.</p>
+        <div class="pl-mods" id="modules"></div>
+      </div>
+
+      <div class="card pl-sec" id="proceed-card">
+        <h3>How to proceed</h3>
+        <p class="sub">Computed from the data below, in the order that unlocks the most work.</p>
+        <ol class="pl-steps" id="proceed"></ol>
+      </div>
+
+      <div class="pl-sec">
+        <div class="sec-head pl-map-head">
+          <div><div class="eyebrow">Map</div><h2>Task map</h2>
+          <p>Columns are stages: a task sits one stage after its latest blocker. Click a card to see its blockers and what it unblocks.</p></div>
+        </div>
+        <div class="pl-filters" id="filters">
+          <div class="seg" id="f-status" role="group" aria-label="Status"></div>
+          <label class="pl-select"><span>Module</span><select id="f-module"></select></label>
+          <div class="pl-people" id="f-people" role="group" aria-label="People"></div>
+        </div>
+        <div class="pl-selinfo" id="selinfo" aria-live="polite"></div>
+        <div class="pm-scroll" id="pm-scroll"><div class="pm" id="pm"></div></div>
+      </div>
+    </div>
+
+    <p class="pl-note" id="plan-note">Data from GitHub, rebuilt every 6 hours<span id="updated"></span></p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Balerion · Gebze Technical University · CSE396 Group 9</span>
+    <span><a href="https://github.com/CENG-Group-9/inverted-pendulum-stabilizer" target="_blank" rel="noopener">inverted-pendulum-stabilizer</a> · <a href="https://github.com/CENG-Group-9/pendulum-mobile-app" target="_blank" rel="noopener">pendulum-mobile-app</a></span>
+  </div>
+</footer>
+
+<script src="../assets/core.js"></script>
+<script src="../assets/plan.js"></script>
+</body>
+</html>
