@@ -325,15 +325,14 @@ try { (() => {
   }
 
   // ---------- sound (ElevenLabs sound effects), scheduled on the intro's clock ----------
-  // Browsers may refuse audio before the visitor interacts. The intro starts anyway; if the
-  // audio context is held back, a small Sound button resumes it and the cues join in sync.
+  // Browsers refuse audio until the visitor touches, clicks or presses a key. The intro starts anyway;
+  // the first such gesture during it unlocks the audio context and the cues join the picture in sync.
   const CUES = [['ambience', 0, 0.55], ['wing', PASS0, 0.9], ['roar', 1.5, 0.4], ['breath', FIRE0, 0.8], ['ignite', IGNITE + 0.05, 0.45], ['impact', SLAM - 0.02, 0.9], ['wildfire', WILD - 0.05, 0.8]];
   const raw = Object.fromEntries(CUES.map(([n]) => [n, fetch(`assets/audio/${n}.mp3`).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null)]));
   let ac = null, master = null, scheduled = false;
-  const soundBtn = root.querySelector('.intro-sound');
   function scheduleCues() {
     if (scheduled || !ac || ac.state !== 'running' || done) return;
-    scheduled = true; soundBtn.hidden = true;
+    scheduled = true;
     const elapsed = started ? (performance.now() - tStart) / 1000 : 0; // join the picture where it is
     const base = ac.currentTime;
     for (const [name, at, vol] of CUES) {
@@ -355,9 +354,12 @@ try { (() => {
     master = ac.createGain(); master.connect(ac.destination);
     ac.addEventListener('statechange', scheduleCues);
     if (ac.state === 'running') scheduleCues();
-    else { ac.resume().catch(() => {}); setTimeout(() => { if (!scheduled && !done) soundBtn.hidden = false; }, 150); }
+    else ac.resume().catch(() => {});
   }
-  soundBtn.addEventListener('click', e => { e.stopPropagation(); if (ac) ac.resume().then(scheduleCues).catch(() => {}); });
+  // any gesture turns the sound on; nothing skips the intro
+  const unlock = () => { if (ac && !scheduled) ac.resume().then(scheduleCues).catch(() => {}); };
+  for (const ev of ['pointerdown', 'touchstart', 'keydown']) addEventListener(ev, unlock, { passive: true });
+  const dropUnlock = () => { for (const ev of ['pointerdown', 'touchstart', 'keydown']) removeEventListener(ev, unlock); };
   let fadingOut = false;
   function fadeAudio(seconds) {
     if (!ac || fadingOut) return;
@@ -623,6 +625,7 @@ try { (() => {
   function finish(natural) {
     if (done) return;
     done = true;
+    dropUnlock();
     fadeAudio(natural === true ? 1.6 : 0.5); // let the fire's tail ring out when the intro ends by itself
     word.classList.add('lit', 'slam'); word.style.transform = '';
     root.classList.add('out');
@@ -631,11 +634,6 @@ try { (() => {
     root.addEventListener('transitionend', () => root.remove(), { once: true });
     setTimeout(() => root.remove(), 900);
   }
-  // click anywhere or any key skips; the Sound button only turns sound on
-  root.querySelector('.intro-skip').addEventListener('click', e => { e.stopPropagation(); finish(); });
-  root.addEventListener('click', () => finish());
-  const onKey = () => { removeEventListener('keydown', onKey); finish(); };
-  addEventListener('keydown', onKey);
   document.addEventListener('visibilitychange', () => { if (document.hidden) finish(); });
   // ?introfreeze=1.2 renders the intro frozen at that time (for checking the drawing)
   if (freeze >= 0) {

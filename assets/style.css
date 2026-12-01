@@ -267,7 +267,7 @@ footer a { color: var(--text); }
 
 /* intro */
 #intro {
-  position: fixed; inset: 0; z-index: 100; cursor: pointer; overflow: hidden;
+  position: fixed; inset: 0; z-index: 100; overflow: hidden;
   background: radial-gradient(80% 60% at 50% 62%, #1e0a33 0%, #0b0513 45%, #040308 100%);
   transition: opacity .7s ease, visibility .7s;
 }
