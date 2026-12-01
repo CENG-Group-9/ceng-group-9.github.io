@@ -118,13 +118,12 @@ if (typeof window !== 'undefined' && window.B9) (() => {
       return `<a class="card person tcard" href="${esc(B9.personUrl(p.id))}">
         <div class="top">${B9.avatar(pp)}<div style="min-width:0"><div class="name">${esc(pp.name)}</div><span class="login">@${esc(p.login || p.id)}</span></div></div>
         ${tmods(p.id)}
-        <p class="tline">${plural(s.count, 'commit')} · last ${esc(ago(s.last))}</p>
+        <p class="tline">${s.count ? `${plural(s.count, 'commit')} · last ${esc(ago(s.last))}` : 'No commits yet'}</p>
       </a>`;
     };
-    const idle = DATA.people.filter(p => !sums[p.id].count);
-    const withCommits = list => list.filter(p => sums[p.id].count);
-    const also = idle.length ? `<div class="also"><b>Also on the team:</b>${idle.map(p => `<span><a href="${esc(B9.personUrl(p.id))}">${esc(B9.person(p.id).name)}</a>${tmods(p.id)}</span>`).join('')}</div>` : '';
-    const grid = withCommits(members), rest = withCommits(others);
+    // every member gets a card, most commits first; outside contributors only once they have commits
+    const byWork = (a, b) => sums[b.id].count - sums[a.id].count || B9.person(a.id).name.localeCompare(B9.person(b.id).name, 'tr');
+    const grid = [...members].sort(byWork), rest = others.filter(p => sums[p.id].count).sort(byWork);
     $('#app').innerHTML = `
       <div class="sec-head"><div><div class="eyebrow">Team</div><h1 class="page-title">The team</h1>
         <p>Who is on which module. Open a card for their commits and pull requests.</p></div></div>
@@ -133,9 +132,8 @@ if (typeof window !== 'undefined' && window.B9) (() => {
         <div class="card kpi"><b>${active}</b><span>active this week</span></div>
         <div class="card kpi"><b>${fmt(total)}</b><span>commits all time</span></div>
       </div>
-      <div class="team" id="members">${grid.map(card).join('') || '<p class="empty">No commits from members yet.</p>'}</div>
-      ${rest.length ? `<h2 class="group-title">Also contributed</h2><div class="team others">${rest.map(card).join('')}</div>` : ''}
-      ${also}`;
+      <div class="team" id="members">${grid.map(card).join('') || '<p class="empty">No members yet.</p>'}</div>
+      ${rest.length ? `<h2 class="group-title">Also contributed</h2><div class="team others">${rest.map(card).join('')}</div>` : ''}`;
   }
 
   // ----- person page -----
