@@ -78,7 +78,7 @@ img { max-width: 100%; display: block; }
 @media (max-width: 760px) { .nav-links { display: none; } .nav .wrap > .icon-btn { margin-left: auto; } }
 
 /* hero */
-.hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--line); }
+.hero { position: relative; overflow: hidden; overflow: clip; border-bottom: 1px solid var(--line); }
 .hero::before {
   content: ""; position: absolute; inset: -40% -10% auto; height: 120%;
   background: radial-gradient(60% 50% at 70% 40%, color-mix(in srgb, var(--accent) 24%, transparent), transparent 70%),
@@ -698,20 +698,15 @@ footer { padding: 40px 0 56px; }
 .arch .wifi.w-esp .arc { animation-delay: .9s; } .arch .wifi.w-esp .a2 { animation-delay: 1.12s; } .arch .wifi.w-esp .a3 { animation-delay: 1.34s; }
 @keyframes wifi { 0%, 60%, 100% { opacity: .18; filter: none; } 20% { opacity: 1; filter: drop-shadow(0 0 4px var(--accent-2)); } }
 
-/* hero sim controls: who balances, and the neon bar that moves the cart */
-.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.sim-ctl { display: flex; align-items: center; gap: 16px; margin-top: 14px; }
-.sim-modes { display: inline-flex; padding: 3px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); flex: none; }
-.sim-modes button { font: 600 12px var(--font-display); letter-spacing: .04em; color: var(--muted); background: none; border: 0; padding: 7px 14px; border-radius: 999px; cursor: pointer; transition: color .2s, background .2s, box-shadow .2s; }
+/* hero sim: who drives. Two equal halves, text centred on its real glyph box */
+.sim-ctl { display: flex; justify-content: center; margin-top: 14px; }
+.sim-modes { display: inline-grid; grid-template-columns: 1fr 1fr; padding: 3px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); }
+.sim-modes button { display: inline-flex; align-items: center; justify-content: center; height: 32px; padding: 0 18px; min-width: 112px;
+  font: 600 13px/1 var(--font-display); letter-spacing: .03em; color: var(--muted); background: none; border: 0; border-radius: 999px; cursor: pointer;
+  transition: color .2s, background .25s, box-shadow .25s; }
 .sim-modes button:hover { color: var(--text); }
-.sim-modes button[aria-checked="true"] { color: #fff; background: var(--grad); box-shadow: 0 0 14px color-mix(in srgb, var(--accent-3) 45%, transparent); }
-.sim-slide { flex: 1; display: flex; align-items: center; min-width: 0; }
-#sim-slider { -webkit-appearance: none; appearance: none; width: 100%; height: 30px; background: transparent; cursor: pointer; margin: 0; }
-#sim-slider::-webkit-slider-runnable-track { height: 6px; border-radius: 999px; background: var(--grad); opacity: .9; box-shadow: 0 0 12px color-mix(in srgb, var(--accent-3) 40%, transparent); }
-#sim-slider::-moz-range-track { height: 6px; border-radius: 999px; background: var(--grad); }
-#sim-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -8px; border-radius: 50%; background: var(--bg); border: 3px solid #fff; box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-3) 35%, transparent), 0 0 18px var(--accent-3); transition: transform .15s; }
-#sim-slider::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--bg); border: 3px solid #fff; box-shadow: 0 0 18px var(--accent-3); }
-#sim-slider:active::-webkit-slider-thumb { transform: scale(1.15); }
+.sim-modes button[aria-checked="true"] { color: #fff; background: var(--grad); box-shadow: 0 0 16px color-mix(in srgb, var(--accent-3) 45%, transparent); }
 .sim.manual { box-shadow: var(--shadow), 0 0 0 1px color-mix(in srgb, var(--accent-3) 45%, transparent), 0 0 30px color-mix(in srgb, var(--accent-3) 22%, transparent); }
-.sim.manual canvas { cursor: default; }
-@media (max-width: 520px) { .sim-ctl { flex-direction: column; align-items: stretch; } .sim-modes { align-self: flex-start; } }
+.sim.manual canvas { cursor: ew-resize; }
+/* section titles carry the same red > purple > blue as the wordmark */
+header.sec h2, .trailer-copy h2 { background: var(--grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; width: fit-content; padding-bottom: .06em; }

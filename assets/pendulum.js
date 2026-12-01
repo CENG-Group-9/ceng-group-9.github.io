@@ -1,6 +1,6 @@
 // Hero cart-pole: energy swing-up, then a full-state feedback catch (poles at -5).
-// Two ways to play: 'auto' (the controller balances, the slider sets where the cart should go) and
-// 'manual' (no controller: the slider drives the cart and the visitor keeps the rod up, against the clock).
+// Two ways to play: 'auto' (the controller balances; drag the rod to disturb it) and
+// 'manual' (no controller: grab the cart and drive it, the rod is on its own).
 // theta = 0 upright, positive = leaning right. Cart acceleration is the input.
 (() => {
   const canvas = document.getElementById('sim');
@@ -8,13 +8,12 @@
   const ctx = canvas.getContext('2d');
   const modeEl = document.getElementById('sim-mode');
   const readEl = document.getElementById('sim-read');
-  const slider = document.getElementById('sim-slider'), capEl = document.getElementById('sim-cap');
+  const capEl = document.getElementById('sim-cap');
   const modeBtns = document.querySelectorAll('.sim-modes button');
-  let play = 'auto', xt = 0, run = 0, best = 0, fellAt = null;
-  try { best = parseFloat(localStorage.getItem('sim-best')) || 0; } catch (e) {}
+  let play = 'auto', xt = 0, cartGrab = false;
   const CAP = {
-    auto: 'The controller keeps the rod up. Slide the bar to send the cart somewhere, or drag the rod and let go.',
-    manual: 'No controller now. Move the cart with the bar and keep the rod standing as long as you can.',
+    auto: 'The controller swings the rod up and keeps it there. Drag the rod and let go.',
+    manual: 'No controller now. Grab the cart and drive it along the rail; the rod is on its own.',
   };
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -28,10 +27,10 @@
   let mode = 'swing', stableFor = 0, drag = null, trail = [];
 
   function control() {
-    if (play === 'manual') return clamp(70 * (xt - s.x) - 16 * s.v, -AMAX * 1.6, AMAX * 1.6); // the bar drags the cart
-    if (mode === 'stab') return -(K[0] * (s.x - xt) + K[1] * s.v + K[2] * wrap(s.th) + K[3] * s.w);
+    if (play === 'manual') return clamp(90 * (xt - s.x) - 18 * s.v, -AMAX * 2, AMAX * 2); // the cart follows the hand
+    if (mode === 'stab') return -(K[0] * s.x + K[1] * s.v + K[2] * wrap(s.th) + K[3] * s.w);
     const E = 0.5 * s.w * s.w / k + g * (Math.cos(s.th) - 1);
-    let a = clamp(14 * E * s.w * Math.cos(s.th), -AMAX, AMAX) - 6 * (s.x - xt) - 3 * s.v;
+    let a = clamp(14 * E * s.w * Math.cos(s.th), -AMAX, AMAX) - 6 * s.x - 3 * s.v;
     if (Math.abs(s.w) < 0.05 && Math.abs(E + 2 * g) < 0.05) a = 3;
     return a;
   }
@@ -47,37 +46,23 @@
     s.w += thdd * dt; s.w *= 0.9996; s.th += s.w * dt;
   }
 
-  // manual play runs at half speed so a person can react; the run ends when the rod passes 60 degrees
-  const SLOW = 0.5;
+  // manual: no controller, the cart servo follows the pointer while the cart is held; the rod swings freely
   function stepManual(dt) {
-    if (fellAt !== null) return;
-    dt *= SLOW;
     const a = control();
     const thdd = k * (g * Math.sin(s.th) - a * Math.cos(s.th));
     s.v += a * dt; s.x += s.v * dt;
     if (Math.abs(s.x) > RAIL) { s.x = Math.sign(s.x) * RAIL; s.v = 0; }
-    s.w += thdd * dt; s.th += s.w * dt;
-    run += dt / SLOW;
-    if (Math.abs(wrap(s.th)) > Math.PI / 3) {
-      fellAt = performance.now();
-      if (run > best) { best = run; try { localStorage.setItem('sim-best', best.toFixed(2)); } catch (e) {} }
-    }
+    s.w += thdd * dt; s.w *= 0.9996; s.th += s.w * dt;
   }
-  function resetManual() { s = { x: xt, v: 0, th: (Math.random() < 0.5 ? -1 : 1) * 0.03, w: 0 }; run = 0; fellAt = null; trail = []; }
   function setPlay(p) {
     if (p === play) return;
-    play = p; drag = null;
+    play = p; drag = null; cartGrab = false; xt = s.x;
     modeBtns.forEach(b => b.setAttribute('aria-checked', String(b.dataset.play === p)));
     canvas.closest('.sim').classList.toggle('manual', p === 'manual');
     if (capEl) capEl.textContent = CAP[p];
-    if (p === 'manual') resetManual(); else { mode = Math.abs(wrap(s.th)) < 0.3 ? 'stab' : 'swing'; stableFor = 0; }
+    if (p === 'auto') { mode = Math.abs(wrap(s.th)) < 0.3 ? 'stab' : 'swing'; stableFor = 0; }
   }
   modeBtns.forEach(b => b.addEventListener('click', () => setPlay(b.dataset.play)));
-  if (slider) slider.addEventListener('input', () => {
-    xt = parseFloat(slider.value);
-    // after a fall, touching the bar starts the next run (short pause so the fall can be seen)
-    if (play === 'manual' && fellAt !== null && performance.now() - fellAt > 600) resetManual();
-  });
 
   // a calm, stable rod gets a gentle nudge now and then so the demo never goes idle
   function autoNudge(dt) {
@@ -154,24 +139,12 @@
 
     const up = mode === 'stab';
     if (play === 'manual') {
-      modeEl.textContent = fellAt !== null ? 'FELL' : 'YOU DRIVE';
-      modeEl.classList.toggle('ok', fellAt === null);
-      // the clock, centred near the top
-      ctx.textAlign = 'center';
-      ctx.fillStyle = fellAt !== null ? accent : text;
-      ctx.font = '700 34px "Chakra Petch", sans-serif';
-      ctx.fillText(run.toFixed(1) + ' s', cx, 74);
-      ctx.font = '500 12px "Chakra Petch", sans-serif'; ctx.fillStyle = muted;
-      ctx.fillText(fellAt !== null ? 'Fell. Move the bar to try again' : (best ? 'best ' + best.toFixed(1) + ' s' : 'keep it up'), cx, 94);
+      modeEl.textContent = cartGrab ? 'DRIVING' : 'YOU DRIVE';
+      modeEl.classList.toggle('ok', true);
     } else {
       modeEl.textContent = drag ? 'MANUAL' : up ? 'STABILIZE' : 'SWING-UP';
       modeEl.classList.toggle('ok', up && !drag);
     }
-    // where the bar wants the cart
-    const tx = cx + xt * scale;
-    ctx.fillStyle = css('--accent-3'); ctx.globalAlpha = 0.9;
-    ctx.beginPath(); ctx.moveTo(tx, cy + 6); ctx.lineTo(tx - 6, cy + 15); ctx.lineTo(tx + 6, cy + 15); ctx.closePath(); ctx.fill();
-    ctx.globalAlpha = 1;
     readEl.innerHTML = `x&nbsp;&nbsp;${fmt(s.x)} m<br>θ&nbsp;&nbsp;${fmt(wrap(s.th) * 180 / Math.PI, 1)}°<br>ω&nbsp;&nbsp;${fmt(s.w)} rad/s`;
   }
   const fmt = (v, d = 2) => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(d);
@@ -183,13 +156,18 @@
   // drag the tip to grab the rod, release to fling it
   const toLocal = e => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   canvas.addEventListener('pointerdown', e => {
-    if (e.button !== 0 || play === 'manual') return;
+    if (e.button !== 0) return;
     canvas.setPointerCapture(e.pointerId);
+    if (play === 'manual') { cartGrab = true; xt = clamp((toLocal(e)[0] - cx) / scale, -RAIL, RAIL); return; }
     drag = { last: performance.now() };
     moveTo(toLocal(e));
   });
-  canvas.addEventListener('pointermove', e => { if (drag) moveTo(toLocal(e)); });
+  canvas.addEventListener('pointermove', e => {
+    if (cartGrab) xt = clamp((toLocal(e)[0] - cx) / scale, -RAIL, RAIL);
+    else if (drag) moveTo(toLocal(e));
+  });
   const release = () => {
+    cartGrab = false;
     if (!drag) return;
     if (performance.now() - drag.last > 80) s.w = 0; // held still before letting go: no stale fling
     drag = null; mode = Math.abs(wrap(s.th)) < 0.3 ? 'stab' : 'swing';
