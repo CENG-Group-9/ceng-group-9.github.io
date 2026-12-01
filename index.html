@@ -14,7 +14,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='22' width='24' height='6' rx='2' fill='%23ff2d3d'/%3E%3Cpath d='M16 24 L21 5' stroke='%23ff2d3d' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='21' cy='5' r='3.5' fill='%23ff2d3d'/%3E%3C/svg%3E">
 <script>try{const t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}
-(()=>{let seen=false;try{seen=sessionStorage.getItem('intro-seen')==='1'}catch(e){}if(/[?&](introfreeze=|intro=1)/.test(location.search))seen=false;if(seen||matchMedia('(prefers-reduced-motion: reduce)').matches||/[?&]nointro\b/.test(location.search))document.documentElement.classList.add('no-intro')})()</script>
+(()=>{let seen=false;if(/[?&](introfreeze=|intro=1)/.test(location.search))seen=false;if(seen||matchMedia('(prefers-reduced-motion: reduce)').matches||/[?&]nointro\b/.test(location.search))document.documentElement.classList.add('no-intro')})()</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -127,24 +127,36 @@
     </ol>
 
     <figure class="arch reveal">
-      <svg viewBox="0 0 960 230" role="img" aria-label="System diagram: the PC app and the phone both talk to the ESP32-S3, which drives the cart and reads the rod angle">
-        <path class="link" d="M250 70 H420"/><path class="flow" d="M250 62 H420"/><path class="flow rev" d="M250 78 H420"/>
-        <path class="link" d="M250 160 H420"/><path class="flow" d="M250 152 H420"/><path class="flow rev" d="M250 168 H420"/>
-        <path class="link" d="M600 115 H720"/><path class="flow" d="M600 107 H720"/><path class="flow rev" d="M600 123 H720"/>
-        <g class="node"><rect x="30" y="35" width="220" height="70" rx="10"/><text x="50" y="66">PC application</text><text class="small" x="50" y="88">twin · plots · controller switch</text></g>
-        <g class="node"><rect x="30" y="125" width="220" height="70" rx="10"/><text x="50" y="156">Mobile application</text><text class="small" x="50" y="178">twin · tilt to steer</text></g>
-        <g class="node core"><rect x="420" y="65" width="180" height="100" rx="12"/><text x="440" y="103">ESP32-S3</text><text class="small" x="440" y="125">control loop</text><text class="small" x="440" y="143">safety limits</text></g>
-        <g class="node"><rect x="720" y="65" width="210" height="100" rx="10"/><text x="740" y="103">Cart and rod</text><text class="small" x="740" y="125">motor · two encoders</text><text class="small" x="740" y="143">1 m rail</text></g>
-        <text class="small" x="285" y="50">USB serial</text>
-        <text class="small" x="285" y="140">Wi-Fi · WebSocket</text>
-        <text class="small" x="612" y="95">drive / sense</text>
+      <svg viewBox="0 0 960 250" role="img" aria-label="System diagram: the PC app and the phone send commands to the ESP32-S3 and get the state back; the board drives the motor and reads two encoders on the cart and rod">
+        <defs>
+          <linearGradient id="arch-core" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--accent)"/><stop offset=".5" stop-color="var(--accent-3)"/><stop offset="1" stop-color="var(--accent-2)"/></linearGradient>
+        </defs>
+        <!-- links: a quiet track, a red pulse out (commands) and a blue pulse back (telemetry) -->
+        <g class="wire"><path id="w-pc" d="M262 70 C 332 70, 338 108, 404 108"/><path class="cmd" d="M262 70 C 332 70, 338 108, 404 108"/><path class="tel" d="M262 70 C 332 70, 338 108, 404 108"/></g>
+        <g class="wire"><path d="M262 180 C 332 180, 338 142, 404 142"/><path class="cmd d2" d="M262 180 C 332 180, 338 142, 404 142"/><path class="tel d2" d="M262 180 C 332 180, 338 142, 404 142"/></g>
+        <g class="wire"><path d="M596 125 H 700"/><path class="cmd d3" d="M596 125 H 700"/><path class="tel d3" d="M596 125 H 700"/></g>
+
+        <g class="node"><rect x="22" y="30" width="240" height="80" rx="12"/><text x="42" y="64">PC application</text><text class="small" x="42" y="88">3D twin · live plots · LQR / RL switch</text></g>
+        <g class="node"><rect x="22" y="140" width="240" height="80" rx="12"/><text x="42" y="174">Mobile application</text><text class="small" x="42" y="198">twin · tilt the phone to steer</text></g>
+        <g class="node core"><rect x="404" y="70" width="192" height="110" rx="14"/><text x="426" y="108">ESP32-S3</text><text class="small" x="426" y="134">runs the control loop</text><text class="small" x="426" y="154">enforces the limits</text></g>
+        <g class="node"><rect x="700" y="70" width="238" height="110" rx="12"/><text x="720" y="108">Cart and rod</text><text class="small" x="720" y="134">motor · two encoders</text><text class="small" x="720" y="154">1 m rail</text>
+          <g class="rig-mini"><path d="M858 160 H 922"/><rect x="879" y="150" width="22" height="10" rx="2"/><path class="rod" d="M890 152 L 904 104"/><circle cx="904" cy="104" r="4"/></g>
+        </g>
+
+        <text class="tag" x="300" y="56">USB serial</text>
+        <text class="tag" x="300" y="208">Wi-Fi · WebSocket</text>
+        <text class="tag" x="612" y="112">motor PWM</text><text class="tag" x="612" y="148">encoders</text>
       </svg>
       <ul class="arch-list">
         <li><b>PC application</b> ⇄ USB serial ⇄ <b>ESP32-S3</b></li>
         <li><b>Mobile application</b> ⇄ Wi-Fi ⇄ <b>ESP32-S3</b></li>
         <li><b>ESP32-S3</b> ⇄ motor and two encoders ⇄ <b>cart and rod</b></li>
       </ul>
-      <figcaption>Who talks to whom: <span class="k-cmd">commands</span> go toward the board, <span class="k-tel">telemetry</span> comes back. The board is the only thing that moves the cart.</figcaption>
+      <figcaption class="arch-key">
+        <span><i class="sw cmd"></i><b>Commands</b> to the board: controller choice, cart target</span>
+        <span><i class="sw tel"></i><b>Telemetry</b> back: x, ẋ, θ, θ̇</span>
+        <span class="note">Only the board moves the cart; the apps ask, the board decides.</span>
+      </figcaption>
     </figure>
   </div>
 </section>

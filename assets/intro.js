@@ -16,7 +16,6 @@ try { (() => {
   const canvas = root.querySelector('canvas'), ctx = canvas.getContext('2d');
   if (!ctx) { root.remove(); signalDone(); return; } // no canvas support: skip the intro, never block the page
   const word = root.querySelector('.intro-word');
-  try { sessionStorage.setItem('intro-seen', '1'); } catch (e) {}
   document.documentElement.classList.add('intro-on');
 
   let W, H, dpr, U;
