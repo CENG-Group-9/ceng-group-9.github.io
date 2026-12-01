@@ -8,7 +8,8 @@ const bail = () => {
   document.documentElement.classList.remove('intro-on');
   if (!window.__introDone) { window.__introDone = true; dispatchEvent(new Event('intro:done')); }
 };
-if (!/[?&]introfreeze=/.test(location.search)) setTimeout(() => { if (document.getElementById('intro')) bail(); }, 9000);
+// the safety timer is armed when the intro starts playing, not while it waits at the Enter button
+const armWatchdog = sec => setTimeout(() => { if (document.getElementById('intro')) bail(); }, sec * 1000);
 try { (() => {
   const root = document.getElementById('intro');
   const signalDone = () => { window.__introDone = true; dispatchEvent(new Event('intro:done')); };
@@ -377,6 +378,7 @@ try { (() => {
     root.classList.add('playing');
     startAudio();
     setTimeout(finish, (END + 2) * 1000); // never get stuck
+    armWatchdog(END + 3.5);
   }
   function frame(...a) { try { frameBody(...a); } catch (e) { console.error(e); bail(); } }
   function frameBody(now) {
@@ -650,7 +652,20 @@ try { (() => {
     return;
   }
   { const b0 = performance.now(); buildDragon(); window.__dragonBuildMs = Math.round(performance.now() - b0); } // before the first frame
-  start();
+  // Every visit opens on the wordmark and an Enter button: the click is the gesture browsers want
+  // before they play sound, so the intro always starts with its audio. ?intro=1 skips the wait (tests).
+  const enter = root.querySelector('.intro-enter');
+  const go = () => { if (started) return; root.classList.remove('gate'); start(); };
+  if (!enter || /[?&]intro=1/.test(location.search)) start();
+  else {
+    root.classList.add('gate');
+    enter.addEventListener('click', go);
+    addEventListener('keydown', function onKey(e) {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault(); removeEventListener('keydown', onKey); go();
+    });
+    requestAnimationFrame(() => enter.focus({ preventScroll: true }));
+  }
   requestAnimationFrame(frame);
 })(); } catch (e) { console.error(e); bail(); }
 })();

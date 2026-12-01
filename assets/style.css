@@ -710,3 +710,20 @@ footer { padding: 40px 0 56px; }
 .sim.manual canvas { cursor: ew-resize; }
 /* section titles carry the same red > purple > blue as the wordmark */
 header.sec h2, .trailer-copy h2 { background: var(--grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; width: fit-content; padding-bottom: .06em; }
+
+/* intro gate: the wordmark and an Enter button; the click unlocks sound, then the intro plays */
+.intro-enter { position: absolute; left: 50%; top: calc(60% + clamp(44px, 9vw, 118px)); transform: translateX(-50%);
+  font: 600 15px/1 var(--font-display); letter-spacing: .32em; text-transform: uppercase; color: #fff; cursor: pointer;
+  padding: 14px 30px 14px calc(30px + .32em); border-radius: 999px; border: 0; background: rgba(11, 10, 13, .55);
+  opacity: 0; visibility: hidden; transition: opacity .5s ease, visibility 0s linear .5s, box-shadow .25s ease; isolation: isolate; }
+.intro-enter::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; z-index: -1;
+  background: linear-gradient(100deg, #ff2d3d, #b026ff 50%, #4f8cff);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+#intro.gate .intro-enter { opacity: 1; visibility: visible; transition: opacity .8s ease .35s, visibility 0s, box-shadow .25s ease;
+  animation: enter-breathe 2.6s ease-in-out infinite 1.2s; }
+#intro.gate .intro-enter:hover, #intro.gate .intro-enter:focus-visible { box-shadow: 0 0 28px rgba(176, 38, 255, .55), 0 0 60px rgba(255, 45, 61, .25); outline: none; }
+@keyframes enter-breathe { 0%, 100% { box-shadow: 0 0 14px rgba(176, 38, 255, .3); } 50% { box-shadow: 0 0 30px rgba(176, 38, 255, .6), 0 0 54px rgba(79, 140, 255, .22); } }
+/* while waiting, the wordmark already wears the site's gradient; it hands over to the ignition on Enter */
+#intro.gate .intro-word b.ghost { background: linear-gradient(100deg, #ff2d3d 8%, #b026ff 50%, #4f8cff 92%); -webkit-background-clip: text; background-clip: text;
+  -webkit-text-stroke: 0; filter: drop-shadow(0 0 22px rgba(176, 38, 255, .45)); transition: opacity .45s ease; }
+@media (prefers-reduced-motion: reduce) { #intro.gate .intro-enter { animation: none; } }
