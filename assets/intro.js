@@ -325,7 +325,7 @@ try { (() => {
     parts.push({ k: 0, x: src[0], y: src[1], vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, age: 0, life: rnd(0.6, 0.95), r: rnd(0.014, 0.026) * Math.max(W, H) });
   }
 
-  // ---------- sound (ElevenLabs sound effects), scheduled on the intro's clock ----------
+  // ---------- sound effects, scheduled on the intro's clock ----------
   // Browsers refuse audio until the visitor touches, clicks or presses a key. The intro starts anyway;
   // the first such gesture during it unlocks the audio context and the cues join the picture in sync.
   const CUES = [['ambience', 0, 0.55], ['wing', PASS0, 0.9], ['roar', 1.5, 0.4], ['breath', FIRE0, 0.8], ['ignite', IGNITE + 0.05, 0.45], ['impact', SLAM - 0.02, 0.9], ['wildfire', WILD - 0.05, 0.8]];
