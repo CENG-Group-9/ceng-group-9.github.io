@@ -118,7 +118,7 @@ if (typeof window !== 'undefined' && window.B9) (() => {
       return `<a class="card person tcard" href="${esc(B9.personUrl(p.id))}">
         <div class="top">${B9.avatar(pp)}<div style="min-width:0"><div class="name">${esc(pp.name)}</div><span class="login">@${esc(p.login || p.id)}</span></div></div>
         ${tmods(p.id)}
-        <p class="tline">${s.count ? `${plural(s.count, 'commit')} · last ${esc(ago(s.last))}` : 'No commits yet'}</p>
+        <p class="tline">${s.count ? `${plural(s.count, 'commit')} · last commit ${esc(ago(s.last))}` : 'No commits yet'}</p>
       </a>`;
     };
     // every member gets a card, most commits first; outside contributors only once they have commits

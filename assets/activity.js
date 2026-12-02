@@ -67,8 +67,8 @@
       [esc(ago(commits[0]?.date)), 'last commit'],
     ];
     // pull request, review and issue tiles only appear once there is something to show
-    [[merged, 'PRs merged'], [reviews, 'reviews'], [issues.filter(i => inRange(i.closed_at, t0)).length, 'issues closed']]
-      .forEach(([n, l]) => { if (n > 0) items.push([esc(fmt(n)), l]); });
+    [[merged, 'PR merged', 'PRs merged'], [reviews, 'review', 'reviews'], [issues.filter(i => inRange(i.closed_at, t0)).length, 'issue closed', 'issues closed']]
+      .forEach(([n, one, many]) => { if (n > 0) items.push([esc(fmt(n)), n === 1 ? one : many]); });
     $('#kpis').innerHTML = items.map(([b, s]) => `<div class="card kpi"><b>${b}</b><span>${s}</span></div>`).join('');
   }
 

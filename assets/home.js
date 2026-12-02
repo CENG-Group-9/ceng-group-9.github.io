@@ -38,7 +38,7 @@
       .sort((a, b) => a.p.name.localeCompare(b.p.name, 'tr'));
     $('#team').innerHTML = list.map(({ p, s }) => {
       const mods = modulesOf(p.id);
-      const note = s.commits ? `${fmt(s.commits)} commit${s.commits === 1 ? '' : 's'} · last ${ago(s.last)}` : '';
+      const note = s.commits ? `${fmt(s.commits)} commit${s.commits === 1 ? '' : 's'} · last commit ${ago(s.last)}` : '';
       return `<li><a class="who-row" href="${esc(B9.personUrl(p.id))}">
         ${B9.avatar(p)}
         <span class="who-text"><b>${esc(p.name)}</b>${note ? `<span>${note}</span>` : ''}</span>
